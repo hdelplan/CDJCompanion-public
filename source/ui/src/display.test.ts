@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { displayLayout, resolutions } from "./display";
+import { displayLayout, resolutions, restoredResolution } from "./display";
 import { parseSettings } from "./settings";
 test("resolution preferences migrate and persist", () => {
   for (const resolution of ["auto", ...Object.keys(resolutions)])
@@ -37,4 +37,12 @@ test("layouts fit all viewports and preserve the selected ratio", () => {
   }
   assert.equal(displayLayout("1280x800", 1280, 800).width, 1280);
   assert.ok(displayLayout("1920x720", 1920, 720).width > 2100);
+});
+
+test("restoring compact browser layout leaves the Pi and standard presets intact", () => {
+  assert.equal(restoredResolution("1920x720", 1024, 768), "auto");
+  assert.equal(restoredResolution("1920x720", 1194, 834), "auto");
+  assert.equal(restoredResolution("1920x720", 1920, 720), "1920x720");
+  assert.equal(restoredResolution("1280x800", 1024, 768), "1280x800");
+  assert.equal(restoredResolution("auto", 1920, 720), "auto");
 });

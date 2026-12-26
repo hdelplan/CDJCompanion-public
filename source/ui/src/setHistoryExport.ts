@@ -24,13 +24,13 @@ async function pdfBlob(sets: DJSet[]): Promise<Blob> {
     ctx.fillRect(0, 0, 595, 842);
     ctx.fillStyle = "#536170";
     ctx.font = "10px Arial";
-    ctx.fillText("ONELIBRARYCOMPANION / SET HISTORY", 40, 35);
+    ctx.fillText("CDJCOMPANION / SET HISTORY", 40, 35);
     y = 68;
   };
   const finish = () => {
     ctx.fillStyle = "#687888";
     ctx.font = "9px Arial";
-    ctx.fillText(`OneLibraryCompanion · Page ${pages + 1}`, 40, 817);
+    ctx.fillText(`CDJCompanion · Page ${pages + 1}`, 40, 817);
     if (pages++) pdf.addPage();
     pdf.addImage(
       canvas.toDataURL("image/png"),
@@ -121,7 +121,7 @@ export async function exportFile(
   const name =
     sets.length === 1
       ? `${sets[0].title}-${new Date(sets[0].startedAt).toISOString().slice(0, 10)}`
-      : "OneLibraryCompanion-set-history";
+      : "CDJCompanion-set-history";
   const safe = name.replace(/[^\p{L}\p{N}._-]+/gu, "-").slice(0, 100);
   const blob =
     format === "pdf"

@@ -90,7 +90,8 @@ mod menu;
 
 use std::collections::{BTreeMap, VecDeque};
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, Weak};
 use std::time::Instant;
 
 use prolink_proto::dbserver::{
@@ -245,6 +246,9 @@ struct Shared {
     /// When the server started, for the prefix word the beat grid and detail
     /// waveform carry — which must be non-zero and must not go backwards (F33).
     started: Instant,
+    // One live subscription per registered player. A socket from a previous
+    // registration cannot acknowledge a new session for the same address.
+    menu_watches: Mutex<BTreeMap<Ipv4Addr, Weak<AtomicBool>>>,
 }
 
 impl Shared {
@@ -304,6 +308,7 @@ impl DbServer {
             loaded: Arc::clone(&loaded),
             media,
             started: Instant::now(),
+            menu_watches: Mutex::default(),
         });
 
         let mut tasks = vec![spawn_dbserver(listener, Arc::clone(&shared))];
@@ -349,6 +354,17 @@ impl DbServer {
             query_port,
             tasks,
         })
+    }
+
+    /// Watch the first menu response written for a newly registered peer.
+    /// Dropping the returned handle cancels the subscription.
+    pub fn watch_menu(&self, peer: Ipv4Addr) -> Arc<AtomicBool> {
+        let rendered = Arc::new(AtomicBool::new(false));
+        if let Ok(mut watches) = self.shared.menu_watches.lock() {
+            watches.retain(|_, flag| flag.strong_count() != 0);
+            watches.insert(peer, Arc::downgrade(&rendered));
+        }
+        rendered
     }
 
     /// The port dbserver connections are accepted on.
@@ -422,9 +438,8 @@ fn local_port(listener: &TcpListener) -> Result<u16> {
 
 /// Answer the fixed nineteen-byte port query with the port we are serving on.
 ///
-/// The reply does not depend on the query's contents, and the query is short
-/// enough to arrive in one segment; reading it at all is politeness towards a
-/// peer that expects its bytes to be consumed.
+/// Both NXS2 and XDJ may split this request over several TCP segments.
+/// Consume the whole frame before replying and closing the connection.
 fn spawn_port_query(listener: TcpListener, port: u16) -> JoinHandle<()> {
     tokio::spawn(async move {
         loop {
@@ -433,7 +448,16 @@ fn spawn_port_query(listener: TcpListener, port: u16) -> JoinHandle<()> {
             };
             tokio::spawn(async move {
                 let mut request = [0u8; dbserver::PORT_QUERY.len()];
-                let _ = stream.read(&mut request).await;
+                if !matches!(
+                    tokio::time::timeout(
+                        std::time::Duration::from_secs(3),
+                        stream.read_exact(&mut request)
+                    )
+                    .await,
+                    Ok(Ok(_))
+                ) {
+                    return;
+                }
                 if stream
                     .write_all(&dbserver::encode_port_reply(port))
                     .await
@@ -476,6 +500,14 @@ async fn serve(mut stream: TcpStream, shared: &Shared) -> Result<()> {
     // is the difference between a menu that appears and one that crawls.
     let _ = stream.set_nodelay(true);
 
+    let menu_watch = match stream.peer_addr() {
+        Ok(SocketAddr::V4(peer)) => shared
+            .menu_watches
+            .lock()
+            .ok()
+            .and_then(|watches| watches.get(peer.ip()).cloned()),
+        _ => None,
+    };
     let mut buffer = Vec::with_capacity(READ_CHUNK);
     // The five-byte preamble, exchanged in both directions before any message.
     // A decoder that goes straight for the first magic fails on byte zero.
@@ -502,6 +534,7 @@ async fn serve(mut stream: TcpStream, shared: &Shared) -> Result<()> {
     loop {
         let mut consumed = 0;
         let mut closing = false;
+        let mut rendered = false;
         loop {
             let rest = buffer.get(consumed..).unwrap_or_default();
             match Message::decode(rest) {
@@ -511,6 +544,7 @@ async fn serve(mut stream: TcpStream, shared: &Shared) -> Result<()> {
                     let began = Instant::now();
                     let before = out.len();
                     let flow = session.handle(shared, &message, &mut out);
+                    rendered |= message.kind == MessageKind::RENDER_MENU && out.len() > before;
                     let reply_kind = out
                         .get(before..)
                         .and_then(|b| Message::decode(b).ok())
@@ -547,6 +581,9 @@ async fn serve(mut stream: TcpStream, shared: &Shared) -> Result<()> {
         }
         buffer.drain(..consumed);
         flush(&mut stream, &mut out).await?;
+        if rendered && let Some(watch) = menu_watch.as_ref().and_then(Weak::upgrade) {
+            watch.store(true, Ordering::Relaxed);
+        }
         if closing || read_more(&mut stream, &mut buffer).await? == 0 {
             return Ok(());
         }

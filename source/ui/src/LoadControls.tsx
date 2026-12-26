@@ -112,7 +112,14 @@ export function useTrackLoader(
       setMessage("Could not cancel conversion. Check the CDJ before retrying.");
     }
   }
-  return { busy, message, send, cancelJob, cancel };
+  return {
+    busy,
+    message,
+    send,
+    cancelJob,
+    cancel,
+    clearMessage: () => setMessage(""),
+  };
 }
 export function LoadControls({
   track,
@@ -158,7 +165,7 @@ export function LoadControls({
                 ? (source?.loadUnavailableReason ??
                   "This library supports browsing only; CDJ loading is not yet available")
                 : transcode
-                  ? `${unsupported}. OLC will convert the audio locally before loading.`
+                  ? `${unsupported}. CDJCompanion will convert the audio locally before loading.`
                   : unsupported) ??
               (track.available === false
                 ? "Track is missing or ambiguous on the selected USB"
@@ -171,7 +178,8 @@ export function LoadControls({
             }
             onClick={() => void loader.send(track, number)}
           >
-            CDJ{number}
+            <span className="load-label-wide">LOAD{number}</span>
+            <span className="load-label-standard">CDJ{number}</span>
           </button>
         );
       })}

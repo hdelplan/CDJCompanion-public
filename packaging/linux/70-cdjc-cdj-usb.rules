@@ -1,0 +1,2 @@
+# CDJ-2000NXS direct shell access; CDJCompanion claims only interface 4.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="08e4", ATTR{idProduct}=="0162", GROUP="plugdev", MODE="0660", TAG+="uaccess"

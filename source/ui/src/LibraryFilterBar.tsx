@@ -404,7 +404,13 @@ export function LibraryFilterBar({
       }
       let count = widths.length;
       if (occupied(count) > available) {
-        const budget = available - 98 - sectionGap;
+        const overflow = element.querySelector<HTMLElement>(
+          ".library-filter-overflow-button",
+        );
+        const overflowWidth = overflow
+          ? parseFloat(getComputedStyle(overflow).width) || 98
+          : 98;
+        const budget = available - overflowWidth - sectionGap;
         count = 0;
         while (count < widths.length && occupied(count + 1) <= budget) count++;
       }

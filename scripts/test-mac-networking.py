@@ -3,7 +3,7 @@
 from pathlib import Path
 import os, re, subprocess, tempfile, time
 root = Path(__file__).resolve().parent.parent
-with tempfile.TemporaryDirectory(prefix='olc-auth-', dir='/tmp') as directory:
+with tempfile.TemporaryDirectory(prefix='cdjc-auth-', dir='/tmp') as directory:
     work = Path(directory)
     source = root / 'source/desktop/macos/networking/tests'
     for name in ['server', 'client']:

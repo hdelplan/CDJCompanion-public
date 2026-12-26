@@ -33,3 +33,16 @@ export function displayLayout(
     scale: Math.min(availableWidth / width, availableHeight / height),
   };
 }
+
+// One-time restoration for compact clients that saved the Pi's wide preset.
+// Subsequent explicit choices remain local to that browser.
+export function restoredResolution(
+  resolution: Resolution,
+  viewportWidth: number,
+  viewportHeight: number,
+): Resolution {
+  if (resolution === "auto" || viewportWidth / viewportHeight >= 2.2)
+    return resolution;
+  const [width, height] = resolutions[resolution];
+  return width / height >= 2.2 ? "auto" : resolution;
+}

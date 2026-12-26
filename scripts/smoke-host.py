@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import socket
 import subprocess
@@ -28,7 +29,7 @@ def request(path, body=None):
         return json.load(response)
 
 
-with tempfile.TemporaryDirectory(prefix='olc-release-smoke-') as directory:
+with tempfile.TemporaryDirectory(prefix='cdjc-release-smoke-') as directory:
     env = {k: v for k, v in os.environ.items() if not k.startswith(('OLC_', 'PIONEER_COMPANION_'))}
     env.update(OLC_BIND=f'127.0.0.1:{port}', OLC_UI_ROOT=str(args.ui.resolve()), OLC_DATA=directory, OLC_INSTANCE='release-smoke')
     with open(Path(directory) / 'host.log', 'wb') as log:
@@ -53,6 +54,15 @@ with tempfile.TemporaryDirectory(prefix='olc-release-smoke-') as directory:
                 raise
         try:
             child = start()
+            # An API-only check can pass while the desktop opens a blank page.
+            index = (args.ui / 'index.html').read_bytes()
+            assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', index.decode())
+            assert any(a.endswith('.js') for a in assets), 'Missing UI entry point'
+            assert any(a.endswith('.css') for a in assets), 'Missing UI stylesheet'
+            for route in ['/', *assets]:
+                expected = index if route == '/' else (args.ui / route[1:]).read_bytes()
+                with urllib.request.urlopen(url + route, timeout=3) as response:
+                    assert expected and response.read() == expected, f'Incorrect UI response for {route}'
             for path in ['/diagnostics/local-usb', '/diagnostics/direct-ip', '/api/diagnostics/local-usb', '/api/diagnostics/cue-window', '/api/diagnostics/cue-window/reports', '/api/diagnostics/native-cues', '/api/diagnostics/jog', '/api/diagnostics/jog/state', '/api/diagnostics/direct-ip', '/api/diagnostics/direct-status']:
                 for method in ['GET', 'POST']:
                     try:
@@ -80,9 +90,9 @@ with tempfile.TemporaryDirectory(prefix='olc-release-smoke-') as directory:
             assert any('load_request' in event[1] for event in incident['serving'])
             saved = request('/api/sets', {'action': 'start'})
             identifier = saved['activeId']
-            request('/api/sets', {'action': 'metadata', 'id': identifier, 'title': 'OLC release smoke'})
+            request('/api/sets', {'action': 'metadata', 'id': identifier, 'title': 'CDJCompanion release smoke'})
             request('/api/sets', {'action': 'finish', 'id': identifier})
-            assert request('/api/sets')['sets'][0]['title'] == 'OLC release smoke'
+            assert request('/api/sets')['sets'][0]['title'] == 'CDJCompanion release smoke'
             assert request('/api/live')['discovery']['state'] == 'manual'
             assert request('/api/app', {'interface': 'auto'})['restartRequired'] is True
             assert json.loads((Path(directory) / 'desktop.json').read_text())['interface'] == 'auto'
@@ -98,7 +108,7 @@ with tempfile.TemporaryDirectory(prefix='olc-release-smoke-') as directory:
             assert child.wait(timeout=5) == 0
             stream.close()
             child = start()
-            assert request('/api/sets')['sets'][0]['title'] == 'OLC release smoke'
+            assert request('/api/sets')['sets'][0]['title'] == 'CDJCompanion release smoke'
             assert request('/api/app')['interface'] is None
             assert any(p['id'] == profile_id for p in request('/api/cdj-configurations')['profiles'])
             child.terminate()

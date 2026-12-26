@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { liveDeck, ObservationTimes, playerSlots } from "./useLiveDecks";
+import {
+  liveDeck,
+  LoadPositions,
+  ObservationTimes,
+  playerSlots,
+} from "./useLiveDecks";
 import type { LivePlayer, Analysis } from "./model";
 const player: LivePlayer = {
   number: 1,
@@ -68,6 +73,32 @@ test("new track with analysis pending cannot inherit the previous track", () => 
   assert.equal(next.position, null);
   assert.equal(next.live!.playState, "playing");
   assert.equal(next.live!.bpm, 128);
+});
+
+test("track loads hide transient scan positions until the cue settles", () => {
+  const loads = new LoadPositions();
+  assert.equal(loads.visible(player, 0), true);
+  const next = { ...player, trackKey: "next", position: 47 };
+  assert.equal(loads.visible(next, 100), false);
+  assert.equal(
+    loads.visible({ ...next, playState: "cued", position: 61 }, 300),
+    false,
+  );
+  assert.equal(loads.visible({ ...next, playState: "loading" }, 400), false);
+  assert.equal(
+    loads.visible({ ...next, playState: "cued", position: 0.05 }, 600),
+    false,
+  );
+  assert.equal(
+    loads.visible({ ...next, playState: "cued", position: 0.05 }, 1200),
+    true,
+  );
+  assert.equal(
+    loads.visible({ ...next, playState: "playing", position: 2 }, 1300),
+    true,
+  );
+  assert.equal(loads.visible({ ...next, trackKey: "third" }, 1400), false);
+  assert.equal(loads.visible({ ...next, trackKey: "third" }, 5400), true);
 });
 
 test("fine positions during automated short loops do not enable manual-jog mode", () => {

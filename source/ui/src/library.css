@@ -16,11 +16,11 @@
 }
 .library-toolbar h1 {
   margin: 3px 0 0;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale, 1));
   font-weight: 500;
 }
 .library-eyebrow {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 2px;
   color: #92a4b4;
 }
@@ -32,7 +32,7 @@
 }
 .library-state {
   color: #aaa;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   letter-spacing: 1px;
 }
 .library-state.ready {
@@ -52,7 +52,7 @@
   background: #171a1e;
 }
 .library-section-title {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 1.5px;
   color: #8d9baa;
   margin: 10px 0;
@@ -67,7 +67,7 @@
   border: 0;
   padding: 11px 9px;
   background: transparent;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   gap: 8px;
 }
 .library-playlists button > span {
@@ -132,22 +132,22 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #9aa8b7;
 }
 .library-filters > label input {
   width: 80px;
   height: 32px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-filters select {
   padding: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   height: 32px;
 }
 .library-facet {
   position: relative;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-facet > summary {
   padding: 8px 9px;
@@ -204,7 +204,7 @@
   gap: 8px;
   align-items: center;
   padding: 10px 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-results-bar > span {
   flex: 0 1 auto;
@@ -214,7 +214,7 @@
   white-space: nowrap;
 }
 .library-results-bar select {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   padding: 5px;
 }
 .library-results-bar button {
@@ -228,12 +228,12 @@
 .library-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15.6px;
+  font-size: calc(15.6px * var(--text-scale, 1));
   table-layout: fixed;
 }
 .library-table th {
   text-align: left;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 1px;
   color: #8d9baa;
   background: #1b2127;
@@ -279,10 +279,10 @@
   background: transparent;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 16.9px;
+  font-size: calc(16.9px * var(--text-scale, 1));
 }
 .library-track-title small {
-  font-size: 14.3px;
+  font-size: calc(14.3px * var(--text-scale, 1));
   display: block;
   padding-top: 4px;
   overflow: hidden;
@@ -306,11 +306,11 @@
   text-align: center;
   padding: 50px 20px;
   color: #899aa9;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .library-empty h2 {
   color: #d9e2e9;
-  font-size: 21px;
+  font-size: calc(21px * var(--text-scale, 1));
   font-weight: 400;
 }
 .library-pagination {
@@ -318,7 +318,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #93a1ae;
 }
 .library-pagination span {
@@ -336,11 +336,11 @@
 .library-details > p {
   margin: 0;
   color: #9daab5;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-details > p > span {
   float: right;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 1px;
 }
 .library-details > div {
@@ -350,7 +350,7 @@
 }
 .library-details > div > span {
   color: #9daab5;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-details button {
   margin-left: auto;
@@ -366,12 +366,12 @@
 }
 .library-details dt {
   text-transform: capitalize;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   color: #93a8ba;
 }
 .library-details dd {
   margin: 4px 0 0;
-  font-size: 15.6px;
+  font-size: calc(15.6px * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .library-error {
@@ -379,13 +379,13 @@
   padding: 10px;
   margin: 0 0 8px;
   background: #4b2927;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-warning {
   color: #d5bc88;
   background: #302b22;
   padding: 7px 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   margin-bottom: 8px;
 }
 .library-warning details {
@@ -394,7 +394,7 @@
 }
 .library-muted {
   color: #93a1ae;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-options > input[type="search"] {
   width: 100%;
@@ -410,7 +410,7 @@
   flex-shrink: 0;
 }
 .library-chips button {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   padding: 4px 7px;
   color: #b3d9ef;
   background: #203746;
@@ -444,13 +444,13 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #9aa8b7;
 }
 .library-bpm input {
   width: 80px;
   height: 32px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-table th button {
   padding: 0;
@@ -486,7 +486,7 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .filter-config-row button {
   padding: 5px 14px;
@@ -511,7 +511,7 @@
 }
 .library-load-controls strong {
   display: block;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -523,12 +523,12 @@
 }
 .library-load-controls > button {
   border-color: #38769b;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-load-controls > p {
   width: 100%;
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #c2d9e7;
 }
 .load-confirmation {
@@ -546,7 +546,7 @@
   color: #ffbd8e;
 }
 .load-confirmation p {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   line-height: 1.5;
 }
 .load-confirmation > div {
@@ -595,7 +595,7 @@
 .library-artwork.large {
   width: 130px;
   height: 130px;
-  font-size: 40px;
+  font-size: calc(40px * var(--text-scale, 1));
 }
 .library-details > .library-detail-layout {
   display: flex;
@@ -614,14 +614,14 @@
   align-items: center;
 }
 .library-detail-content > div > strong {
-  font-size: 20.8px;
+  font-size: calc(20.8px * var(--text-scale, 1));
 }
 .library-detail-content > div > button {
   flex-shrink: 0;
 }
 .library-detail-content > div > span {
   color: #9daab5;
-  font-size: 15.6px;
+  font-size: calc(15.6px * var(--text-scale, 1));
 }
 .library-detail-content dl {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -673,7 +673,7 @@
 }
 .library-row-load button {
   padding: 6px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   border: 1px solid #38769b;
 }
 .library-row-load button.playing:disabled {
@@ -686,7 +686,7 @@
   flex-shrink: 0;
   margin: 0;
   padding: 8px 20px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   background: #16212a;
 }
 .library-bpm select {
@@ -723,7 +723,7 @@
 }
 .direct-connection > label {
   color: #aaa;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 600;
 }
 .direct-connection input {
@@ -734,7 +734,7 @@
   min-height: 38px;
 }
 .direct-state {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #999;
 }
 .direct-state.connected {
@@ -747,7 +747,7 @@
   display: block;
   margin-top: 8px;
   color: #888;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 @media (max-width: 760px) {
   .direct-connection-rows {
@@ -763,12 +763,12 @@
 }
 .library-history-toggle {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 
 .library-track-title .library-unavailable {
   color: #dbaa79;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .library-title-line {
@@ -788,7 +788,7 @@
   border: 1px solid #ee5555;
   color: #ff9b9b;
   padding: 2px 3px;
-  font-size: 10.4px;
+  font-size: calc(10.4px * var(--text-scale, 1));
   line-height: 1;
   white-space: nowrap;
 }
@@ -810,14 +810,14 @@
   border-left-color: #42b9e3;
 }
 .library-set-entry strong {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .library-set-entry > span {
   color: #b3c1cb;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-set-entry > small {
   color: #b3c1cb;
@@ -844,7 +844,7 @@
 .subnet-search small,
 .subnet-search p {
   color: #aaa;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .subnet-search-result {
   padding: 8px;
@@ -891,17 +891,17 @@
   height: 30px;
   width: 150px;
   min-width: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   padding: 3px 8px;
 }
 .library-top-controls button {
   height: 30px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   white-space: nowrap;
 }
 .library-top-controls .library-state {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 0.5px;
 }
 .library-sidebar > .library-history-toggle {
@@ -911,7 +911,7 @@
   padding: 0 7px;
   border: 1px solid #454d54;
   background: #20262b;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   white-space: nowrap;
 }
 .library-sidebar > .library-history-toggle[aria-pressed="true"] {
@@ -931,7 +931,7 @@
   width: var(--library-actions-width);
   flex-shrink: 0;
   padding: 3px 5px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -945,7 +945,7 @@
   border: 1px solid #454d54;
   background-color: #20262b;
   color: #eee;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   line-height: 16px;
   padding: 4.6px 24px 4.6px 9px;
   appearance: none;
@@ -982,13 +982,13 @@
   line-height: 1;
 }
 .library-density button[data-density="small"] {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-density button[data-density="medium"] {
-  font-size: 16.1px;
+  font-size: calc(16.1px * var(--text-scale, 1));
 }
 .library-density button[data-density="large"] {
-  font-size: 17px;
+  font-size: calc(17px * var(--text-scale, 1));
 }
 .library-density button[aria-pressed="true"] {
   border-color: #3e91a6;
@@ -998,7 +998,7 @@
 .library-results-bar {
   min-height: 24.8px;
   padding: 1.5px 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   flex-shrink: 0;
 }
 .library-chips {
@@ -1009,7 +1009,7 @@
 }
 .library-results-bar .library-chips button {
   padding: 0 5px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   line-height: 19.8px;
   min-height: 21.8px;
   max-width: 100%;
@@ -1026,35 +1026,39 @@
 }
 .library-details > p,
 .library-details > p > span {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   line-height: 16px;
 }
 .library-table th.library-load-heading {
   width: 116px;
 }
 .library-row-load button {
-  width: 47px;
-  height: 35.1px;
+  width: var(--library-load-width);
+  height: var(--library-load-height, 35.1px);
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: var(--library-load-font);
+  font-weight: 400;
+  line-height: 1;
   padding: 0;
 }
 .library-screen {
-  --library-font: 16.1px;
-  --library-title: 16.1px;
-  --library-artist: 13.8px;
+  --library-load-font: 13px;
+  --library-load-width: 47px;
+  --library-font: calc(16.1px * var(--text-scale, 1));
+  --library-title: calc(16.1px * var(--text-scale, 1));
+  --library-artist: calc(13.8px * var(--text-scale, 1));
   --library-art: 30px;
 }
 .library-screen.density-small {
-  --library-font: 12px;
-  --library-title: 12px;
-  --library-artist: 10.5px;
+  --library-font: calc(12px * var(--text-scale, 1));
+  --library-title: calc(12px * var(--text-scale, 1));
+  --library-artist: calc(10.5px * var(--text-scale, 1));
   --library-art: 26px;
 }
 .library-screen.density-large {
-  --library-font: 16px;
-  --library-title: 17px;
-  --library-artist: 14px;
+  --library-font: calc(16px * var(--text-scale, 1));
+  --library-title: calc(17px * var(--text-scale, 1));
+  --library-artist: calc(14px * var(--text-scale, 1));
   --library-art: 36px;
 }
 .library-table tbody tr:not(.library-spacer),
@@ -1081,7 +1085,7 @@
 
 .local-usb-panel {
   min-width: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.4;
 }
 .local-usb-panel p {
@@ -1200,7 +1204,7 @@
   border: 0;
   background: transparent;
   color: #aaa;
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale, 1));
   line-height: 1;
 }
 .library-player button.library-player-close:hover {
@@ -1223,7 +1227,7 @@
 }
 .library-player .track-title strong {
   white-space: normal;
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   letter-spacing: 0.05em;
 }
 .library-player .track-title span {
@@ -1259,7 +1263,7 @@
   border-left: 10px solid currentColor;
 }
 .library-transport-divider {
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   line-height: 1;
 }
 .library-transport-pause {
@@ -1285,7 +1289,7 @@
   flex-direction: column;
   gap: 7px;
   padding: 0 12px 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #ccc;
 }
 .browser-player-metadata > div {
@@ -1296,7 +1300,7 @@
 }
 .browser-player-metadata small {
   min-width: 65px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #888;
 }
 .browser-player-metadata .library-player-color {
@@ -1323,18 +1327,18 @@
     display: none;
   }
   .library-player .time-box strong {
-    font-size: 25px;
+    font-size: calc(25px * var(--text-scale, 1));
     letter-spacing: -1px;
   }
   .library-player .standard-bpm-box strong,
   .library-player .pitch-box strong {
-    font-size: 20px;
+    font-size: calc(20px * var(--text-scale, 1));
   }
   .library-player .track-title {
     padding: 0 10px;
   }
   .library-player .track-title strong {
-    font-size: 17px;
+    font-size: calc(17px * var(--text-scale, 1));
   }
 }
 
@@ -1388,7 +1392,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #9aa8b7;
 }
 .library-filter-slot > .library-facet > summary {
@@ -1408,7 +1412,7 @@
   width: 98px;
   height: 27.2px;
   padding: 0 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   white-space: nowrap;
   border: 1px solid #454d54;
   background: #20262b;
@@ -1468,7 +1472,7 @@
 .library-filter-section .library-filter-slot > label,
 .library-filter-section .library-bpm label {
   gap: 3px;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
 }
 .library-filter-section .library-bpm {
   gap: 4px;
@@ -1478,7 +1482,7 @@
 }
 .library-filter-section select,
 .library-filter-section .library-facet > summary {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   padding: 4.6px 18px 4.6px 7px;
   background-position: right 6px center;
 }
@@ -1493,7 +1497,7 @@
   gap: 3px;
 }
 .library-standard-filter-label {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: #9aa8b7;
   line-height: normal;
 }
@@ -1531,12 +1535,12 @@
   stroke-width: 1.2;
 }
 .library-personal-helper strong {
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   letter-spacing: 0.8px;
   font-weight: 500;
 }
 .library-personal-helper span {
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   color: #929592;
   margin-left: 3px;
 }
@@ -1557,7 +1561,7 @@
   position: absolute;
   bottom: calc(100% + 3px);
   right: 0;
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   letter-spacing: 0;
   white-space: nowrap;
   color: #929592;
@@ -1567,13 +1571,13 @@
   border-radius: 3px;
 }
 .library-screen .library-density button[data-density="small"] {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
 }
 .library-screen .library-density button[data-density="medium"] {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .library-screen .library-density button[data-density="large"] {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
 }
 .library-filter-overflow-panel .library-filter-section {
   flex-wrap: wrap;
@@ -1606,7 +1610,7 @@
   border: 1px solid #37616d;
   color: #b8edff;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   line-height: 16px;
   padding: 4px 5px;
   min-height: 0;
@@ -1627,7 +1631,7 @@
   height: 12px;
   width: 43px;
   padding: 0 10px 0 3px;
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   line-height: 10px;
 }
 
@@ -1651,4 +1655,49 @@
   .filter-config-groups {
     grid-template-columns: 1fr;
   }
+}
+
+/* Keep native touch panning on the scroll region, including title buttons.
+   Mouse-emulating touch panels use the shared pointer drag fallback. */
+.library-table-wrap {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.library-row-load .load-label-wide {
+  display: none;
+}
+.wide-type .library-row-load .load-label-wide {
+  display: inline;
+}
+.wide-type .library-row-load .load-label-standard {
+  display: none;
+}
+
+/* Loading feedback floats above the detail area so its appearance cannot
+   resize the track list or change its density while a load is in progress. */
+.library-screen {
+  position: relative;
+}
+.library-load-notices {
+  position: absolute;
+  z-index: 20;
+  right: 12px;
+  bottom: 8px;
+  width: min(560px, 50%);
+  max-height: 35%;
+  overflow: auto;
+}
+.library-load-notices:empty {
+  display: none;
+}
+.library-load-notices .library-load-message {
+  border: 1px solid #40515d;
+  box-shadow: 0 3px 12px #0009;
+  overflow-wrap: anywhere;
+}
+.library-load-notices button {
+  margin-left: 10px;
+  padding: 3px 8px;
 }

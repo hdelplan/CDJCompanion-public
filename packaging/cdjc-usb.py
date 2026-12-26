@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Unmount one external USB volume with OLC stopped; never force an unmount."""
+"""Unmount one external USB volume with CDJCompanion stopped; never force an unmount."""
 import json
 import os
 from pathlib import Path
@@ -7,7 +7,7 @@ import subprocess
 import sys
 import urllib.request
 
-RESULT = Path('/run/user') / str(os.getuid()) / 'olc-usb-result.json'
+RESULT = Path('/run/user') / str(os.getuid()) / 'cdjc-usb-result.json'
 
 
 def volumes():
@@ -54,7 +54,7 @@ def unmount(device, url, job):
         if live.get('decks') or live.get('directPeers'):
             raise RuntimeError('Turn off or disconnect the CDJs before unmounting the USB.')
         stopped = True
-        subprocess.run(['/usr/bin/systemctl', '--user', 'stop', 'olc-host.service'], check=True, timeout=30)
+        subprocess.run(['/usr/bin/systemctl', '--user', 'stop', 'cdjc-host.service'], check=True, timeout=30)
         for block in volume['blocks']:
             result = subprocess.run(['/usr/bin/sudo', '-n', '/usr/bin/udisksctl', 'unmount', '--no-user-interaction', '-b', block], capture_output=True, text=True, timeout=30)
             if result.returncode:
@@ -66,9 +66,9 @@ def unmount(device, url, job):
         report(job, 'error', str(error))
     finally:
         if stopped:
-            result = subprocess.run(['/usr/bin/systemctl', '--user', 'start', 'olc-host.service'], capture_output=True, text=True, timeout=30)
+            result = subprocess.run(['/usr/bin/systemctl', '--user', 'start', 'cdjc-host.service'], capture_output=True, text=True, timeout=30)
             if result.returncode:
-                report(job, 'error', 'OLC could not restart. Check the USB mount and restart OLC over SSH.')
+                report(job, 'error', 'CDJCompanion could not restart. Check the USB mount and restart CDJCompanion over SSH.')
 
 
 if __name__ == '__main__':

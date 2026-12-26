@@ -1,3 +1,4 @@
+import { startBrowserTiming, stopBrowserTiming } from "./browserTiming";
 import { useEffect, useState } from "react";
 import { syncJogTrace, stopJogTrace } from "./jogTrace";
 import { renderPerformanceReport } from "./renderPerformance";
@@ -6,6 +7,16 @@ let pending: Promise<void> | null = null;
 let captureUntil = 0;
 let reportSession = "";
 let message = "";
+let activeCaptureKind: "manual" | "automatic" = "manual";
+const captureClient = `browser-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+type CaptureState = {
+  active: boolean;
+  session: string;
+  remainingMs?: number;
+  profile?: string;
+};
+const hostLocal = () =>
+  ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname);
 let errors: object[] = [];
 export function recordBugError(detail: string) {
   if (performance.now() <= captureUntil && errors.length < 100)
@@ -42,20 +53,60 @@ async function request(path: string, body?: unknown) {
 }
 async function capture() {
   const state = await request("/api/bug-report", {});
+  await collectCapture(state, "manual");
+}
+export function observeBugCapture(state?: CaptureState) {
+  // Remote requests can collect the actual host kiosk without a button click.
+  // Other open browsers keep their manual capture behavior.
+  if (
+    !state?.active ||
+    state.profile !== "bug-report" ||
+    !hostLocal() ||
+    pending ||
+    state.session === reportSession
+  )
+    return;
+  pending = collectCapture(state, "automatic")
+    .catch((error) => {
+      message = String(error);
+    })
+    .finally(() => {
+      pending = null;
+      captureUntil = 0;
+    });
+}
+async function collectCapture(
+  state: CaptureState,
+  kind: "manual" | "automatic",
+) {
   errors = [];
+  startBrowserTiming();
+  activeCaptureKind = kind;
   reportSession = state.session;
-  captureUntil = performance.now() + 60000;
+  const duration = Math.min(60000, Math.max(0, state.remainingMs ?? 60000));
+  captureUntil = performance.now() + duration;
   syncJogTrace(state);
   message =
-    "Recording for one minute. Return to STATUS or BROWSE and reproduce the bug.";
+    kind === "automatic"
+      ? "Recording diagnostics automatically. No action is required."
+      : "Recording for one minute. Return to STATUS or BROWSE and reproduce the bug.";
   // Keep this task alive when MENU unmounts. Retry upload if the host reconnects.
-  await new Promise((resolve) => setTimeout(resolve, 61000));
+  await new Promise((resolve) => setTimeout(resolve, duration + 1100));
   const browser = {
     ...stopJogTrace(),
+    scheduling: stopBrowserTiming(),
+    clientId: captureClient,
+    hostLocal: hostLocal(),
+    captureKind: kind,
+    visibility: document.visibilityState,
     errors,
     userAgent: navigator.userAgent,
     waveformPerformance: JSON.parse(renderPerformanceReport()),
   };
+  if (browser.hostSession !== state.session) {
+    message = "Capture was superseded by another diagnostic session.";
+    return;
+  }
   for (let attempt = 0; attempt < 10; attempt++) {
     try {
       await request("/api/bug-report/browser", {
@@ -99,7 +150,7 @@ export function BugReport({
           state.saveError
             ? `Could not save host report: ${state.saveError}`
             : pending && captureUntil > performance.now()
-              ? `Recording bug report · ${Math.ceil((captureUntil - performance.now()) / 1000)} seconds left. Return to STATUS or BROWSE.`
+              ? `Recording bug report · ${Math.ceil((captureUntil - performance.now()) / 1000)} seconds left. ${activeCaptureKind === "automatic" ? "No action is required." : "Return to STATUS or BROWSE."}`
               : message ||
                 (state.savedSession ? "Bug report saved on the RPi." : ""),
         );
@@ -157,7 +208,7 @@ export function BugReport({
               );
               const link = document.createElement("a");
               link.href = url;
-              link.download = `olc-bug-report-${reportSession || "latest"}.json`;
+              link.download = `cdjc-bug-report-${reportSession || "latest"}.json`;
               link.click();
               setTimeout(() => URL.revokeObjectURL(url), 1000);
             } catch (error) {

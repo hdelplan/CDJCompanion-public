@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+if [ "$1" = configure ]; then
+    # CDJs discover local audio through UDP port 111. Keep the service running
+    # as the user's account, with capabilities for low ports and CDJ interface binding.
+    /usr/sbin/setcap cap_net_bind_service,cap_net_raw=ep /usr/lib/cdjcompanion/cdjc-host
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload-rules || true
+        udevadm trigger --subsystem-match=usb --attr-match=idVendor=08e4 --attr-match=idProduct=0162 || true
+    fi
+fi

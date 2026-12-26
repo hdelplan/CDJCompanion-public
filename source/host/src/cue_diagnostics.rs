@@ -62,7 +62,7 @@ pub fn start(ip: Ipv4Addr, number: u8) -> Result<(), String> {
     }
     let (tx, mut rx) = watch::channel(false);
     state.stop = Some(tx);
-    state.report = json!({"schema":"olc-native-cues-v1","build":52,"phase":"Registering for metadata queries",
+    state.report = json!({"schema":"cdjc-native-cues-v1","build":52,"phase":"Registering for metadata queries",
         "sourceIp":ip.to_string(),"sourcePlayer":number,"requester":REQUESTER,
         "readOnly":true,"startedUnixMs":std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis()});
     tokio::spawn(async move {
@@ -117,7 +117,7 @@ async fn capture(ip: Ipv4Addr, number: u8) -> Result<(), String> {
     update("localIp", json!(local.to_string()));
     let discovery = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 50000))
         .await
-        .map_err(|e| format!("Disconnect OLC live connections first: {e}"))?;
+        .map_err(|e| format!("Disconnect CDJCompanion live connections first: {e}"))?;
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 50002))
         .await
         .map_err(|e| format!("Status port unavailable: {e}"))?;
@@ -282,12 +282,12 @@ async fn read_cues(ip: Ipv4Addr, track: u32) -> Result<(), String> {
             "Could not read all analysis files; native reply and partial USB data saved".into(),
         );
     }
-    let olc = prolink::serve::dbserver::diagnostic_cue_reply(&parsed);
-    update("olcReplyOffline", describe(&olc));
+    let cdjc = prolink::serve::dbserver::diagnostic_cue_reply(&parsed);
+    update("olcReplyOffline", describe(&cdjc));
     update(
         "comparison",
-        json!({"recordsMatch":reply.blob(3)==olc.blob(3),"timesMatch":reply.blob(8)==olc.blob(8),
-        "hotCountMatch":reply.number(5)==olc.number(5),"memoryCountMatch":reply.number(6)==olc.number(6)}),
+        json!({"recordsMatch":reply.blob(3)==cdjc.blob(3),"timesMatch":reply.blob(8)==cdjc.blob(8),
+        "hotCountMatch":reply.number(5)==cdjc.number(5),"memoryCountMatch":reply.number(6)==cdjc.number(6)}),
     );
     Ok(())
 }

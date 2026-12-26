@@ -229,7 +229,7 @@ mod tests {
     #[test]
     fn keeps_only_twenty_incidents_and_preserves_other_files() {
         let dir = std::env::temp_dir().join(format!(
-            "olc-load-incidents-{}-{}",
+            "cdjc-load-incidents-{}-{}",
             std::process::id(),
             now()
         ));

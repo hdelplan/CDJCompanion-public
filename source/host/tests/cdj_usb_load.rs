@@ -21,7 +21,7 @@ fn request(source: u8, target: u8) -> LoadUsbTrack {
 fn other_cdj_usb_matches_independent_reference_vector() {
     // Sender 7, source player 1 USB, destination player 2, analyzed track.
     let reference = "5173707431576d4a4f4c19
-        4f4c430000000000000000000000000000000000
+        43444a436f6d70616e696f6e0000000000000000
         0100070034070000000103010012345678
         00000032000000000000000000000000
         01000000000000000000000000000000

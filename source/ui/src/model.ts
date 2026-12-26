@@ -67,6 +67,25 @@ export type Deck = {
   motion?: import("./playbackClock").Motion;
 } | null;
 export type LivePlayer = {
+  usbPositionMethod?: string;
+  usbRam?: {
+    enabled: boolean;
+    positionMode: string;
+    loopsMode: string;
+    state: string;
+    error?: string | null;
+    positionActive: boolean;
+    loopState?: string;
+    loopActive: boolean;
+  };
+  usbTracking?: {
+    handleOpen?: boolean;
+    enabled: boolean;
+    state: string;
+    error?: string | null;
+    completeReplies?: number;
+    ageMs?: number | null;
+  };
   loadProtected?: boolean;
   loadBlockedReason?: string | null;
   playing?: boolean;
@@ -95,6 +114,7 @@ export type LivePlayer = {
   number: number;
   name: string;
   ip: string;
+  configurationIdentity?: string;
   connection: "connected" | "stale" | "disconnected";
   playState: string | null;
   bpm: number | null;

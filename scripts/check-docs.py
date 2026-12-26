@@ -6,6 +6,8 @@ import plistlib
 import re
 import runpy
 import tomllib
+import struct
+import zlib
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,6 +23,31 @@ def anchors(text):
         used[slug] = count + 1
         result.add(f'{slug}-{count}' if count else slug)
     return result
+
+
+def check_screenshot(path, root):
+    if not path.is_relative_to(root / 'docs/screenshots') or path.suffix != '.png':
+        raise ValueError('screenshot must be a PNG in docs/screenshots')
+    data = path.read_bytes()
+    if not data.startswith(b'\x89PNG\r\n\x1a\n'):
+        raise ValueError('missing PNG signature')
+    offset = 8
+    pixels = False
+    while offset + 12 <= len(data):
+        size, kind = struct.unpack_from('>I4s', data, offset)
+        end = offset + 8 + size
+        if end + 4 > len(data):
+            raise ValueError('truncated PNG chunk')
+        if zlib.crc32(data[offset + 4:end]) != int.from_bytes(data[end:end + 4], 'big'):
+            raise ValueError('invalid PNG checksum')
+        if offset == 8 and (kind != b'IHDR' or size != 13 or not all(struct.unpack_from('>II', data, 16))):
+            raise ValueError('invalid PNG header')
+        if kind == b'IDAT' and size:
+            pixels = True
+        if kind == b'IEND' and size == 0 and pixels and end + 4 == len(data):
+            return
+        offset = end + 4
+    raise ValueError('incomplete PNG')
 
 
 def check(root=ROOT):
@@ -42,7 +69,7 @@ def check(root=ROOT):
             sanitized = text.replace('`.local/app-data`', '').replace('~/.local/', '~/')
             if re.search(r'/Users/|\.local/|10\.80\.1\.|\bBuild \d+\b|has been removed|was fixed', sanitized):
                 errors.append(f'{page.relative_to(root)}: private path or development history in public guide')
-        for target in re.findall(r'!?\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)', text):
+        for image, target in re.findall(r'(!?)\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)', text):
             link = urlsplit(target.strip('<>'))
             if link.scheme or link.netloc:
                 continue
@@ -50,6 +77,11 @@ def check(root=ROOT):
             if not resolved.is_relative_to(root) or not resolved.exists():
                 errors.append(f'{page.relative_to(root)}: missing local link {target}')
                 continue
+            if image:
+                try:
+                    check_screenshot(resolved, root)
+                except (OSError, ValueError) as error:
+                    errors.append(f'{page.relative_to(root)}: {target}: {error}')
             if resolved.suffix == '.md' and resolved.parent == root / 'docs' and resolved not in public_pages:
                 errors.append(f'{page.relative_to(root)}: link excluded from public snapshot: {target}')
             if link.fragment and resolved.suffix == '.md' and unquote(link.fragment) not in anchors(resolved.read_text()):
@@ -62,7 +94,7 @@ def check(root=ROOT):
     for name, value in [('UI', ui), ('UI lock', lock['version']), ('UI package lock', lock['packages']['']['version']), ('Mac', mac)]:
         if value != version:
             errors.append(f'{name} version {value} does not match host {version}')
-    if not (root / 'docs/release-notes.md').read_text().startswith(f'# OneLibraryCompanion {version}\n'):
+    if not (root / 'docs/release-notes.md').read_text().startswith(f'# CDJCompanion {version}\n'):
         errors.append('Release notes version does not match host')
     workflow = (root / '.github/workflows/release.yml').read_text()
     if f'default: v{version}\n' not in workflow:

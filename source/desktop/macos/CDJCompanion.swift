@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private var loginItem: NSMenuItem!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if let other = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "org.onelibrarycompanion.desktop").first(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }) {
+        if let other = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "org.cdjcompanion.desktop").first(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }) {
             other.activate(options: [.activateAllWindows])
             NSApp.terminate(nil)
             return
@@ -41,30 +41,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         web.navigationDelegate = self
         web.uiDelegate = self
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "OneLibraryCompanion"
+        window.title = "CDJCompanion"
         window.contentView = web
         window.delegate = self
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 640, height: 440)
         window.center()
-        window.setFrameAutosaveName("OLC.main")
+        window.setFrameAutosaveName("CDJCompanion.main")
         showWindow()
-        web.loadHTMLString("<html style='background:#111;color:#eee;font:24px system-ui'><body><p>Starting OneLibraryCompanion…</p></body></html>", baseURL: nil)
+        if let page = Bundle.main.url(forResource: "startup", withExtension: "html", subdirectory: "dist"),
+           let html = try? String(contentsOf: page, encoding: .utf8) {
+            web.loadHTMLString(html, baseURL: nil)
+        }
         startHost()
     }
     private func buildMenu() {
         let main = NSMenu()
         let appItem = NSMenuItem()
-        let app = NSMenu(title: "OneLibraryCompanion")
-        app.addItem(withTitle: "About OneLibraryCompanion", action: #selector(about), keyEquivalent: "")
+        let app = NSMenu(title: "CDJCompanion")
+        app.addItem(withTitle: "About CDJCompanion", action: #selector(about), keyEquivalent: "")
         app.addItem(.separator())
         app.addItem(withTitle: "Local USB Support…", action: #selector(localUsbSupport), keyEquivalent: "")
-        app.addItem(withTitle: "Show OLC", action: #selector(showWindow), keyEquivalent: "0")
+        app.addItem(withTitle: "Show CDJCompanion", action: #selector(showWindow), keyEquivalent: "0")
         loginItem = app.addItem(withTitle: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
         app.addItem(.separator())
-        app.addItem(withTitle: "Hide OLC", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        app.addItem(withTitle: "Quit OLC", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: "Hide CDJCompanion", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(withTitle: "Quit CDJCompanion", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = app
         main.addItem(appItem)
         let editItem = NSMenuItem()
@@ -87,17 +90,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         do {
             let resources = Bundle.main.resourceURL!
             let child = Process()
-            child.executableURL = resources.appendingPathComponent("olc-host")
+            child.executableURL = resources.appendingPathComponent("cdjc-host")
             var env = ProcessInfo.processInfo.environment
             env["OLC_UI_ROOT"] = resources.appendingPathComponent("dist").path
             env["OLC_INSTANCE"] = instance
             env["OLC_BIND"] = env["OLC_BIND"] ?? env["PIONEER_COMPANION_BIND"] ?? "0.0.0.0:8787"
             guard let port = env["OLC_BIND"]?.split(separator: ":").last.flatMap({ UInt16($0) }), port > 0 else {
-                throw NSError(domain: "OLC", code: 1, userInfo: [NSLocalizedDescriptionKey: "OLC_BIND must specify a fixed port from 1 to 65535."])
+                throw NSError(domain: "CDJCompanion", code: 1, userInfo: [NSLocalizedDescriptionKey: "OLC_BIND must specify a fixed port from 1 to 65535."])
             }
             origin = URL(string: "http://127.0.0.1:\(port)")!
             child.environment = env
-            let data = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("OneLibraryCompanion")
+            let data = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("CDJCompanion")
             try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
             let logURL = data.appendingPathComponent("host.log")
             FileManager.default.createFile(atPath: logURL.path, contents: nil)
@@ -110,19 +113,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                     self.timer?.invalidate()
                     let detail = (try? String(contentsOf: logURL, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
                     let reason = detail.flatMap { $0.isEmpty ? nil : String($0.suffix(2000)) } ?? "No additional details were recorded."
-                    self.fail("The OneLibraryCompanion service stopped.\n\n\(reason)\n\nLog: \(logURL.path)")
+                    self.fail("The CDJCompanion service stopped.\n\n\(reason)\n\nLog: \(logURL.path)")
                 }
             }
             try child.run()
             process = child
-            activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated], reason: "OLC serves live CDJ status to local and network clients")
+            activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated], reason: "CDJCompanion serves live CDJ status to local and network clients")
             timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in self?.checkReady() }
         } catch { fail(error.localizedDescription) }
     }
     private func checkReady() {
         guard !checking else { return }
         attempts += 1
-        if attempts > 120 { timer?.invalidate(); fail("The OLC service did not become ready. Quit and reopen OLC; check host.log in Application Support/OneLibraryCompanion."); return }
+        if attempts > 120 { timer?.invalidate(); fail("The CDJCompanion service did not become ready. Quit and reopen CDJCompanion; check host.log in Application Support/CDJCompanion."); return }
         checking = true
         var request = URLRequest(url: origin.appendingPathComponent("api/health"))
         request.timeoutInterval = 1
@@ -143,7 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         starting = false
         showWindow()
         let alert = NSAlert()
-        alert.messageText = "Unable to run OneLibraryCompanion"
+        alert.messageText = "Unable to run CDJCompanion"
         alert.informativeText = message
         alert.addButton(withTitle: "Quit")
         alert.runModal()
@@ -152,16 +155,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     @objc private func localUsbSupport() {
         let alert = NSAlert()
         alert.messageText = "Local USB Support"
-        alert.informativeText = "Install the networking component to load music from USB drives connected to this Mac onto your CDJs. macOS Installer requests administrator approval. Quit and reopen OLC after installation.\n\nTo remove it, first stop playback and quit OLC, then run Remove Local USB Support.command from the app's Contents/Resources folder."
+        alert.informativeText = "Install the networking component to load music from USB drives connected to this Mac onto your CDJs. macOS Installer requests administrator approval. Quit and reopen CDJCompanion after installation.\n\nTo remove it, first stop playback and quit CDJCompanion, then run Remove Local USB Support.command from the app's Contents/Resources folder."
         alert.addButton(withTitle: "Open Installer")
         alert.addButton(withTitle: "Cancel")
         if alert.runModal() == .alertFirstButtonReturn,
-           let package = Bundle.main.resourceURL?.appendingPathComponent("OLC Local USB Support.pkg") {
+           let package = Bundle.main.resourceURL?.appendingPathComponent("CDJCompanion Local USB Support.pkg") {
             NSWorkspace.shared.open(package)
         }
     }
     @objc private func about() {
-        NSApp.orderFrontStandardAboutPanel(options: [.applicationName: "OneLibraryCompanion", .applicationVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "", .credits: NSAttributedString(string: "OLC · Shared CDJ companion\nGPL-3.0-only")])
+        NSApp.orderFrontStandardAboutPanel(options: [.applicationName: "CDJCompanion", .applicationVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "", .credits: NSAttributedString(string: "CDJCompanion · Shared CDJ companion\nGPL-3.0-only")])
     }
     @objc func showWindow() { window?.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
     @objc private func reload() { if !starting { web.load(URLRequest(url: origin, cachePolicy: .reloadIgnoringLocalCacheData)) } }

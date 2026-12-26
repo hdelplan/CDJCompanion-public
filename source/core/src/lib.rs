@@ -1,4 +1,5 @@
-//! Read-only analysis adapter. No network services or deck control dependencies.
+//! Shared beat-grid math and read-only analysis adapter. No network services or
+//! deck transport dependencies.
 use prolink_rekordbox::anlz::{AnlzFile, FourCc};
 use serde::Serialize;
 

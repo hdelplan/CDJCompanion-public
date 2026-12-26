@@ -6,7 +6,14 @@ import {
   playedTrackKeys,
   playedTrackKey,
 } from "./setHistoryModel";
-import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   readLibraryDensity,
@@ -509,7 +516,7 @@ function LibraryView({
     active,
     rowHeight,
   );
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = window.ref.current;
     if (!active || !element) return;
     const resize = () => {
@@ -574,31 +581,44 @@ function LibraryView({
           </div>,
           toolbarTarget,
         )}
-      {players
-        .filter((p) => p.connection === "connected" && p.loadBlockedReason)
-        .map((p) => (
-          <p className="library-load-message" key={p.number} role="status">
-            CDJ{p.number}: {p.loadBlockedReason}
-          </p>
-        ))}
-      {loader.message && (
-        <p className="library-load-message" role="status">
-          {loader.message}
-          {loader.cancelJob && (
-            <button onClick={() => void loader.cancel()}>
-              Cancel conversion
+      <div className="library-load-notices" aria-label="Loading status">
+        {players
+          .filter((p) => p.connection === "connected" && p.loadBlockedReason)
+          .map((p) => (
+            <p className="library-load-message" key={p.number} role="status">
+              CDJ{p.number}: {p.loadBlockedReason}
+            </p>
+          ))}
+        {loader.message && (
+          <p className="library-load-message" role="status">
+            {loader.message}
+            <button
+              onClick={loader.clearMessage}
+              aria-label="Dismiss loading status"
+            >
+              ×
             </button>
-          )}
-        </p>
-      )}
+            {loader.cancelJob && (
+              <button onClick={() => void loader.cancel()}>
+                Cancel conversion
+              </button>
+            )}
+          </p>
+        )}
+        {source?.id.startsWith("local-usb:") && !source.loadable && (
+          <p className="library-load-message" role="status">
+            {source.loadUnavailableReason ??
+              "Local USB loading is unavailable in this connection mode."}
+          </p>
+        )}
+      </div>
       <div className="library-body">
         <aside className="library-sidebar">
           <div className="studio-collection-heading">
             <small>{source?.label || "YOUR MUSIC"}</small>
             <h2>
               The
-              <br />
-              collection.
+              <br className="collection-line-break" /> collection.
             </h2>
             <p>Ready for your next set.</p>
           </div>
@@ -1092,12 +1112,6 @@ function LibraryView({
           </div>
         </div>
       </div>
-      {source?.id.startsWith("local-usb:") && !source.loadable && (
-        <p className="library-load-message" role="status">
-          {source.loadUnavailableReason ??
-            "Local USB loading is unavailable in this connection mode."}
-        </p>
-      )}
       {active && playerTrack && generation !== undefined && (
         <LibraryPlayer
           key={`${base}:${generation}:${playerTrack.id}`}

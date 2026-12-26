@@ -77,7 +77,7 @@ input {
   accent-color: #008bea;
 }
 small {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: var(--muted);
   font-weight: 400;
   letter-spacing: 0.35px;
@@ -92,7 +92,7 @@ nav {
   background: #080808;
 }
 .brand {
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   font-weight: bold;
   letter-spacing: -0.3px;
 }
@@ -104,7 +104,7 @@ nav {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #999;
   letter-spacing: 0.8px;
 }
@@ -126,7 +126,7 @@ nav {
   background: #161616;
   border: 0;
   color: #a9aaa8;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   letter-spacing: 0.6px;
   padding: 0 18px;
 }
@@ -138,7 +138,7 @@ nav {
 .navigation .primary-screen-toggle {
   min-width: 240px;
   padding: 0 24px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   white-space: nowrap;
   color: #999;
 }
@@ -175,14 +175,14 @@ nav {
   border-bottom: 2px solid #007d96;
   color: #b8b8b8;
   padding: 5px 14px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: normal;
 }
 .source-label {
   height: 36px;
   border-bottom: 1px solid #303030;
   padding: 11px 14px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   color: #ddd;
 }
 .rail-key,
@@ -194,16 +194,16 @@ nav {
   justify-content: space-between;
 }
 .rail-key b {
-  font-size: 22px;
+  font-size: calc(22px * var(--text-scale, 1));
   font-weight: normal;
 }
 .rail-state b {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: normal;
   white-space: nowrap;
 }
 .rail-state small {
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   white-space: nowrap;
 }
 .rail-tags {
@@ -211,7 +211,7 @@ nav {
   flex-direction: column;
   gap: 7px;
   padding: 12px 14px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #888;
 }
 .signal {
@@ -236,11 +236,11 @@ canvas {
   color: #666;
 }
 .empty strong {
-  font-size: 19px;
+  font-size: calc(19px * var(--text-scale, 1));
   font-weight: normal;
 }
 .empty span {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #555;
 }
 .track-cards {
@@ -281,7 +281,7 @@ canvas {
   color: #ccc;
 }
 .deck-number b {
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale, 1));
   font-weight: normal;
   color: #eee;
 }
@@ -294,14 +294,14 @@ canvas {
 }
 .track-title strong {
   letter-spacing: 0.05em;
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   font-weight: normal;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .track-title span {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #aaa;
   white-space: nowrap;
   overflow: hidden;
@@ -323,27 +323,27 @@ canvas {
   min-width: 0;
 }
 .key-box b {
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale, 1));
   font-weight: normal;
 }
 .track-metrics span {
   color: #777;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
 }
 .time-box strong {
   font-family: Arial, sans-serif;
   font-variant-numeric: tabular-nums;
-  font-size: 43px;
+  font-size: calc(43px * var(--text-scale, 1));
   line-height: 1;
   font-weight: normal;
   letter-spacing: -2px;
 }
 .pitch-box strong {
-  font-size: 29px;
+  font-size: calc(29px * var(--text-scale, 1));
   font-weight: normal;
 }
 .pitch-box em {
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   font-style: normal;
   margin-left: 3px;
 }
@@ -356,7 +356,7 @@ canvas {
   color: #ddd;
 }
 .bpm-box strong {
-  font-size: 31px;
+  font-size: calc(31px * var(--text-scale, 1));
   font-weight: normal;
   line-height: 1;
 }
@@ -367,7 +367,7 @@ canvas {
   gap: 15px;
   align-items: center;
   flex-shrink: 0;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--text-scale, 1));
   color: #777;
 }
 .track-details span {
@@ -399,7 +399,7 @@ canvas {
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   color: #555;
 }
 .no-overview .track-metrics {
@@ -414,18 +414,18 @@ footer {
   align-items: center;
   gap: 15px;
   padding: 0 16px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #999;
 }
 footer .preview-badge {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 0.7px;
   border: 1px solid #3c3c3c;
   padding: 5px 7px;
   color: #aaa;
 }
 footer select {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   padding: 4px 8px;
 }
 footer input {
@@ -433,11 +433,11 @@ footer input {
 }
 footer small {
   margin-left: auto;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
 }
 footer button {
   margin-left: auto;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   padding: 6px 12px;
 }
 .config-page {
@@ -452,17 +452,17 @@ footer button {
   margin-bottom: 22px;
 }
 .page-heading small {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 1.5px;
   color: #888;
 }
 .page-heading h1 {
-  font-size: 29px;
+  font-size: calc(29px * var(--text-scale, 1));
   font-weight: normal;
   margin: 5px 0 0;
 }
 .page-heading button {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .settings-grid {
   display: grid;
@@ -476,7 +476,7 @@ footer button {
   padding: 18px 22px;
 }
 .settings-panel h2 {
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   font-weight: normal;
   margin: 0 0 15px;
 }
@@ -487,17 +487,17 @@ footer button {
   min-height: 43px;
   gap: 20px;
   border-bottom: 1px solid #262626;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
 }
 .settings-panel select {
   width: 230px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   padding: 6px 9px;
 }
 .settings-panel p {
   color: #999;
   line-height: 1.5;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   margin: 14px 0 0;
 }
 .toggle input {
@@ -508,7 +508,7 @@ footer button {
   margin-top: 24px;
   border-top: 1px solid #343434;
   padding-top: 20px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #aaa;
   letter-spacing: 0.4px;
 }
@@ -534,7 +534,7 @@ footer button {
   margin-top: 18px;
 }
 .offline-controls label {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .offline-controls select {
   width: 105px;
@@ -548,7 +548,7 @@ footer button {
   display: inline-block;
   position: relative;
   padding: 10px 15px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .file-button input {
   position: absolute;
@@ -559,7 +559,7 @@ footer button {
 }
 .settings-saved {
   color: #777;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   text-align: right;
   margin-top: 15px;
 }
@@ -581,7 +581,7 @@ footer button {
   border-right: 1px solid #080808;
   overflow: hidden;
   color: #fff;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   line-height: 24px;
 }
 .phrase span {
@@ -590,7 +590,7 @@ footer button {
 }
 .phrases-empty {
   color: #777;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   line-height: 24px;
   padding-left: 5px;
 }
@@ -602,7 +602,7 @@ footer button {
 }
 .rail .conversion-label {
   padding-inline: 4px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   white-space: nowrap;
 }
 .rail-key,
@@ -610,7 +610,7 @@ footer button {
   padding: 5px 10px;
 }
 .rail-key b {
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
 }
 .rail-tags {
   flex-direction: row;
@@ -667,7 +667,7 @@ footer button {
   display: grid;
   place-items: center;
   height: 100%;
-  font-size: 30px;
+  font-size: calc(30px * var(--text-scale, 1));
   color: #555;
 }
 
@@ -676,7 +676,7 @@ footer button {
 }
 
 .time-box > span {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 
 /* Shared waveform controls and track metrics. */
@@ -694,12 +694,12 @@ footer button {
   width: 36px;
   height: 34px;
   padding: 0;
-  font-size: 22px;
+  font-size: calc(22px * var(--text-scale, 1));
 }
 .waveform-zoom span {
   min-width: 28px;
   text-align: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #aaa;
 }
 .track-metrics {
@@ -714,17 +714,17 @@ footer button {
   padding-left: 0;
 }
 .time-box strong.player-time {
-  font-size: 25px;
+  font-size: calc(25px * var(--text-scale, 1));
   letter-spacing: calc(-2px + 0.05em);
 }
 .standard-bpm-box strong,
 .pitch-box strong {
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale, 1));
   font-weight: normal;
   white-space: nowrap;
 }
 .bpm-box strong {
-  font-size: 28px;
+  font-size: calc(28px * var(--text-scale, 1));
 }
 
 .cue-countdown {
@@ -739,17 +739,17 @@ footer button {
   pointer-events: none;
 }
 .cue-countdown small {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
 }
 .cue-countdown strong {
-  font-size: 23px;
+  font-size: calc(23px * var(--text-scale, 1));
   font-weight: normal;
   font-variant-numeric: tabular-nums;
   color: #fff;
 }
 
 .cue-countdown strong span {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #aaa;
   margin-left: 4px;
 }
@@ -806,7 +806,7 @@ footer button {
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .track-info-tag {
   padding: 3px 7px;
@@ -829,7 +829,7 @@ footer button {
   background: #252e36;
   display: grid;
   place-items: center;
-  font-size: 32px;
+  font-size: calc(32px * var(--text-scale, 1));
 }
 .track-info-art img {
   width: 100%;
@@ -837,7 +837,7 @@ footer button {
   object-fit: cover;
 }
 .track-info-heading h2 {
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   margin: 4px 0;
 }
 .track-info-heading p {
@@ -855,7 +855,7 @@ footer button {
 }
 .track-info-popup small {
   color: #91a3b1;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 1px;
 }
 .track-info-fields {
@@ -866,13 +866,13 @@ footer button {
 }
 .track-info-fields dt {
   color: #91a3b1;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   text-transform: uppercase;
   margin-bottom: 4px;
 }
 .track-info-fields dd {
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   overflow-wrap: anywhere;
 }
 .track-info-wide {
@@ -908,7 +908,7 @@ footer button {
 .time-box > small,
 .standard-bpm-box > small,
 .pitch-box > small {
-  font-size: 14.3px;
+  font-size: calc(14.3px * var(--text-scale, 1));
   line-height: 1;
 }
 
@@ -922,7 +922,7 @@ footer button {
 
 .rail-tags .sync-status {
   color: #fff;
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
   font-weight: 700;
 }
 .sync-flashing {
@@ -966,7 +966,7 @@ footer button {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .cue-window-status button {
   padding: 3px 8px;
@@ -1071,9 +1071,204 @@ footer button {
   border: 0;
   border-top: 1px solid #454545;
   color: #aaa;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   background: #191919;
 }
 .deck-comparison canvas {
   height: 62px;
+}
+
+/* Shared extra-wide typography: enlarge glyphs uniformly and give their
+   containers more width. Use the logical screen ratio for resolution previews. */
+.screen.wide-type {
+  --text-scale: 1.35;
+  font-size: 20px;
+}
+.wide-type nav {
+  gap: 20px;
+}
+.wide-type .rail {
+  width: 195px;
+}
+.wide-type .side-by-side .rail {
+  width: 100%;
+  height: 48px;
+}
+.wide-type .rail h2,
+.wide-type .source-label {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.wide-type .track-card header {
+  height: 72px;
+}
+.wide-type .deck-number {
+  width: 100px;
+}
+.wide-type .track-metrics {
+  grid-template-columns: 80px minmax(0, 1fr) 110px 130px 135px;
+  height: 110px;
+}
+.wide-type .bpm-box {
+  height: 92px;
+}
+.wide-type .track-details {
+  height: 44px;
+}
+.wide-type .settings-panel select {
+  width: 300px;
+}
+.wide-type .studio-config.config-page {
+  grid-template-columns: 310px minmax(0, 1fr);
+}
+.wide-type .library-sidebar {
+  width: 360px;
+}
+.wide-type .set-sidebar {
+  width: 320px;
+}
+.wide-type .library-table th.library-load-heading {
+  width: calc(var(--library-load-width) * 2 + 20px);
+}
+/* Respect the existing measured row heights and density choices. */
+.wide-type .library-screen {
+  --library-load-height: calc(var(--library-row-height, 48px) - 4px);
+  --library-load-width: calc(var(--library-load-font) * 3.65);
+  --library-load-font: clamp(
+    18px,
+    calc(var(--library-row-height, 48px) * 0.58),
+    34px
+  );
+  --library-font: 20px;
+  --library-title: 20px;
+  --library-artist: 16px;
+}
+.wide-type .library-screen.density-small {
+  --library-font: 15px;
+  --library-title: 15px;
+  --library-artist: 13px;
+}
+.wide-type .library-screen.density-large {
+  --library-font: 24px;
+  --library-title: 25px;
+  --library-artist: 20px;
+}
+.wide-type .library-filter-section .library-bpm select {
+  width: 74px;
+}
+.wide-type .library-filter-slot[data-filter="rating"] > label > select {
+  width: 112px;
+}
+.wide-type
+  .library-filter-slot[data-filter="genre"]
+  > .library-facet
+  > summary {
+  min-width: 76px;
+}
+.wide-type .library-filter-slot[data-filter="key"] > .library-facet > summary {
+  min-width: 58px;
+}
+.wide-type
+  .library-filter-slot[data-filter="color"]
+  > .library-facet
+  > summary {
+  min-width: 72px;
+}
+.wide-type .library-screen .library-density {
+  width: 90px;
+}
+.wide-type .library-player,
+.wide-type .track-info-popup {
+  width: min(1100px, 95%);
+}
+.wide-type .library-table th:first-child {
+  width: 70px;
+}
+.wide-type .library-table th:nth-child(2) {
+  width: 100px;
+}
+.wide-type .set-screen .set-table th:nth-child(4) {
+  width: 65px;
+}
+.wide-type .set-screen .set-table th:nth-child(5) {
+  width: 115px;
+}
+.wide-type .set-screen .set-table th:nth-child(6) {
+  width: 155px;
+}
+/* Touch-first controls: a drag pans the containing region instead of selecting text. */
+.screen {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.screen input,
+.screen textarea,
+.screen [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.config-heading-actions {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.exit-cdjc-dialog {
+  width: min(560px, 90%);
+  background: #20272d;
+  color: #eee;
+  border: 1px solid #62717d;
+  padding: 28px;
+  font: inherit;
+}
+.exit-cdjc-dialog::backdrop {
+  background: #000b;
+}
+.exit-cdjc-dialog h2 {
+  margin-top: 0;
+}
+.exit-cdjc-dialog p {
+  line-height: 1.5;
+}
+.exit-cdjc-dialog .config-heading-actions {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+/* The tablet profile retains its original proportions. Large controls and
+   compact navigation heading belong to the extra-wide display profile. */
+.wide-type .library-row-load button {
+  font-weight: 600;
+}
+.wide-type .studio-collection-heading {
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+}
+.wide-type .studio-collection-heading h2 {
+  font-size: calc(24px * var(--text-scale, 1));
+  letter-spacing: -0.6px;
+  margin: 8px 0 6px;
+}
+.wide-type .collection-line-break {
+  display: none;
+}
+
+.signal-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.signal-surface > canvas {
+  position: absolute;
+  top: 0;
+}
+.signal-surface > .waveform-strip {
+  max-width: none;
+  pointer-events: none;
+  will-change: transform;
+}
+.signal-surface > .signal-overlay {
+  inset: 0;
 }

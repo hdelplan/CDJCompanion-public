@@ -17,6 +17,7 @@ class PublicationTests(unittest.TestCase):
             for relative, contents in {
                 'README.md': 'current source',
                 'source/ui/src/main.tsx': 'current UI',
+                'source/ui/.vite/cache.json': 'cache',
                 'source/ui/.local/private.txt': 'private',
                 'source/ui/dist-experiments/assets/test.js': 'generated',
                 '.local/distribution-overrides/README.md': 'obsolete override',
@@ -31,9 +32,34 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual((target / 'source/ui/src/main.tsx').read_text(), 'current UI')
             self.assertFalse((target / 'source/ui/.local').exists())
             self.assertFalse((target / 'source/ui/dist-experiments').exists())
+            self.assertFalse((target / 'source/ui/.vite').exists())
+            verify = runpy.run_path(str(ROOT / 'scripts/check-source-manifest.py'))['verify']
+            tracked = ['README.md', 'source/ui/src/main.tsx', 'SOURCE-MANIFEST.sha256']
+            verify(target, tracked)
+            with self.assertRaisesRegex(SystemExit, 'missing from manifest'):
+                verify(target, tracked + ['extra.txt'])
+            (target / 'README.md').write_text('changed')
+            with self.assertRaisesRegex(SystemExit, 'Stale source checksum'):
+                verify(target, tracked)
             self.assertIn('README.md', (target / 'SOURCE-MANIFEST.sha256').read_text())
             with self.assertRaises(SystemExit):
                 prepare(target)
+
+    def test_screenshot_integrity(self):
+        check = runpy.run_path(str(ROOT / 'scripts/check-docs.py'))['check_screenshot']
+        png = (ROOT / 'docs/screenshots/cdj-status.png').read_bytes()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            target = root / 'docs/screenshots/test.png'
+            target.parent.mkdir(parents=True)
+            target.write_bytes(png)
+            check(target, root)
+            for broken in [b'not a PNG', png[:-8], png[:12] + b'BAD!' + png[16:]]:
+                target.write_bytes(broken)
+                with self.assertRaises(ValueError):
+                    check(target, root)
+            with self.assertRaises(ValueError):
+                check(root / 'private.png', root)
 
     def test_heading_anchors_match_current_public_links(self):
         anchors = runpy.run_path(str(ROOT / 'scripts/check-docs.py'))['anchors']

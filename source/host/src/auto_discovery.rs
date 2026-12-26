@@ -21,6 +21,16 @@ fn is_player(device: &prolink::Device) -> bool {
             || name.starts_with("XDJ-"))
 }
 
+fn ready_pair(interface: &Interface, devices: &[prolink::Device]) -> bool {
+    let [a, b] = devices else { return false };
+    matches!((a.number.get(), b.number.get()), (1, 2) | (2, 1))
+        && a.mac != b.mac
+        && a.ip != b.ip
+        && devices
+            .iter()
+            .all(|d| is_player(d) && interface.contains(d.ip) && interface.ip != d.ip)
+}
+
 pub(crate) async fn select(mode: &str) -> Result<(Interface, Discovery), String> {
     let interfaces = Interface::list().map_err(|e| e.to_string())?;
     let mut listeners = Vec::new();
@@ -45,8 +55,34 @@ pub(crate) async fn select(mode: &str) -> Result<(Interface, Discovery), String>
             )
         });
     }
-    // A settled CDJ announces every two seconds. Allow a missed announcement.
-    tokio::time::sleep(Duration::from_millis(4500)).await;
+    // Keep the full observation window for network selection and incomplete
+    // lineups. On one explicitly selected interface, a pair can proceed as
+    // soon as both keep-alives arrive. Subscribe before checking the snapshot.
+    let started = tokio::time::Instant::now();
+    let deadline = started + Duration::from_millis(4500);
+    if mode != "auto"
+        && let [(interface, discovery)] = listeners.as_slice()
+    {
+        let mut announcements = discovery.announcements();
+        while tokio::time::Instant::now() < deadline {
+            if ready_pair(interface, &discovery.online()) {
+                eprintln!(
+                    "CDJ network pair ready after {:.3}s",
+                    started.elapsed().as_secs_f64()
+                );
+                break;
+            }
+            if !matches!(
+                tokio::time::timeout_at(deadline, announcements.recv()).await,
+                Ok(Ok(_))
+            ) {
+                tokio::time::sleep_until(deadline).await;
+                break;
+            }
+        }
+    } else {
+        tokio::time::sleep_until(deadline).await;
+    }
     let candidates: Vec<_> = listeners
         .iter()
         .enumerate()
@@ -82,6 +118,34 @@ mod tests {
             netmask: [255, 255, 255, 0].into(),
             mac: prolink_proto::MacAddress([1, 2, 3, 4, 5, 6]),
         }
+    }
+    #[test]
+    fn fast_selection_requires_two_distinct_local_players() {
+        use prolink_proto::{DeviceKind, DeviceName, DeviceNumber, MacAddress};
+        let net = interface("eth0", [192, 168, 1, 2]);
+        let player = |n| prolink::Device {
+            mac: MacAddress([1, 2, 3, 4, 5, n]),
+            ip: [192, 168, 1, 10 + n].into(),
+            name: DeviceName::new("CDJ-2000nexus"),
+            number: DeviceNumber::new(n).unwrap(),
+            kind: DeviceKind::CDJ,
+            peer_count: 2,
+            generation: 1,
+            first_seen: std::time::Instant::now(),
+            last_seen: std::time::Instant::now(),
+            keep_alives: 1,
+            offline: false,
+        };
+        assert!(ready_pair(&net, &[player(2), player(1)]));
+        assert!(!ready_pair(&net, &[player(1)]));
+        assert!(!ready_pair(&net, &[player(1), player(3)]));
+        assert!(!ready_pair(&net, &[player(1), player(2), player(3)]));
+        let mut other = player(2);
+        other.ip = player(1).ip;
+        assert!(!ready_pair(&net, &[player(1), other]));
+        let mut other = player(2);
+        other.ip = [192, 168, 2, 12].into();
+        assert!(!ready_pair(&net, &[player(1), other]));
     }
     #[test]
     fn chooses_cdj_subnet_and_excludes_own_address() {

@@ -53,14 +53,15 @@ export function LocalUsb() {
     <div className="local-usb-panel" aria-label="Local USB libraries">
       <strong>Mounted USB libraries: {status?.count ?? 0}</strong>
       <p>
-        OLC checks mounted USBs every 5 seconds. Valid OneLibrary libraries
-        appear automatically in the USB selector.
+        CDJCompanion checks mounted USBs every 5 seconds. Valid OneLibrary
+        libraries appear automatically in the USB selector.
       </p>
       <p>
-        OLC serves one local USB library per connection session. The first track
-        loaded selects that library. To switch libraries, stop both CDJs,
-        restart OLC, or disconnect both manual connections and reconnect.
-        Compatible tracks use their original USB track IDs, paths and audio.
+        CDJCompanion serves one local USB library per connection session. The
+        first track loaded selects that library. To switch libraries, stop both
+        CDJs, restart CDJCompanion, or disconnect both manual connections and
+        reconnect. Compatible tracks use their original USB track IDs, paths and
+        audio.
       </p>
       <p>
         {status?.serving?.active
@@ -80,16 +81,16 @@ export function LocalUsb() {
         <p key={peer.ip}>
           {peer.ip}:{" "}
           {peer.mediaQueried && peer.announced
-            ? "Connected to OLC’s local source"
-            : "Discovering OLC’s local source…"}
+            ? "Connected to CDJCompanion’s local source"
+            : "Discovering CDJCompanion’s local source…"}
         </p>
       ))}
       {status?.serving?.error && <p role="alert">{status.serving.error}</p>}
       {bridge && (
         <>
           <p>
-            Choose each USB's root folder once in Files to allow access. OLC
-            remembers up to three folders.
+            Choose each USB's root folder once in Files to allow access.
+            CDJCompanion remembers up to three folders.
           </p>
           <button onClick={() => bridge.postMessage("choose")}>
             Choose USB folder

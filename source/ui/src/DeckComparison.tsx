@@ -1,3 +1,4 @@
+import { createCanvasSurface, measureCanvasSurface } from "./canvasSurface";
 import { useEffect, useRef } from "react";
 import type { Deck } from "./model";
 import type { Settings } from "./settings";
@@ -21,8 +22,21 @@ export function DeckComparison({
   latest.current = { decks, index, settings };
   useEffect(() => {
     const canvas = ref.current!;
+    const surface = createCanvasSurface(canvas);
     const clocks = [new PlaybackClock(), new PlaybackClock()];
     let frame = 0;
+    let textScale = 1;
+    const measureType = () => {
+      surface.dirty = true;
+      textScale =
+        Number.parseFloat(
+          getComputedStyle(canvas).getPropertyValue("--text-scale"),
+        ) || 1;
+    };
+    measureType();
+    const observer = new ResizeObserver(measureType);
+    observer.observe(canvas);
+    addEventListener("resize", measureType);
     const render = (now: number) => {
       const { decks, index, settings } = latest.current;
       const other = 1 - index;
@@ -33,16 +47,12 @@ export function DeckComparison({
         }
         return deck?.position ?? 0;
       });
-      const rect = canvas.getBoundingClientRect();
-      const width = canvas.clientWidth,
-        height = canvas.clientHeight;
-      const density =
-        (devicePixelRatio || 1) * (width ? rect.width / width : 1);
-      const pixelWidth = Math.max(1, Math.round(width * density));
-      const pixelHeight = Math.max(1, Math.round(height * density));
-      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
-      const ctx = canvas.getContext("2d");
+      const {
+        width,
+        height,
+        density,
+        context: ctx,
+      } = measureCanvasSurface(surface);
       if (ctx && width && height) {
         ctx.setTransform(density, 0, 0, density, 0, 0);
         ctx.fillStyle = "#252525";
@@ -58,7 +68,7 @@ export function DeckComparison({
             : !decks[other]?.analysis.detail)
         ) {
           ctx.fillStyle = "#aaaaaa";
-          ctx.font = "13px Arial";
+          ctx.font = `${13 * textScale}px Arial`;
           ctx.fillText(
             settings.phaseDisplay === "phase"
               ? "Phase unavailable"
@@ -75,6 +85,7 @@ export function DeckComparison({
             false,
             settings.window,
             {
+              surface,
               anchor: settings.playhead === "third" ? 1 / 3 : 0.5,
               playheadColor:
                 settings.playheadColor === "red" ? "#ff0000" : "#eeeeee",
@@ -86,7 +97,7 @@ export function DeckComparison({
         } else {
           const master = decks.findIndex((deck) => deck?.live?.master === true);
           const order = master < 0 ? [0, 1] : [master, 1 - master];
-          const labelWidth = 86;
+          const labelWidth = 86 * textScale;
           const anchor = width * (settings.playhead === "third" ? 1 / 3 : 0.5);
           // Match the main waveform's playback-time scale, including tempo changes.
           const pixelsPerSecond = width / settings.window;
@@ -97,7 +108,7 @@ export function DeckComparison({
             blue = "#29b6ed",
             white = "#eeeeee",
             red = "#f0313b";
-          ctx.font = "11px Arial";
+          ctx.font = `${11 * textScale}px Arial`;
           order.forEach((deckIndex, row) => {
             ctx.fillStyle = row === 0 ? orange : blue;
             ctx.fillText(
@@ -153,7 +164,11 @@ export function DeckComparison({
       frame = requestAnimationFrame(render);
     };
     frame = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      removeEventListener("resize", measureType);
+    };
   }, []);
   const other = decks[1 - index];
   return (

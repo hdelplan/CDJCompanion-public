@@ -1,11 +1,17 @@
+import { recordLiveTiming } from "./browserTiming";
 import { downloadWaveform } from "./waveformDownload";
-import { recordBugError } from "./BugReport";
+import { observeBugCapture, recordBugError } from "./BugReport";
 import { recordJogSnapshot, syncJogTrace } from "./jogTrace";
 import { useEffect, useState } from "react";
 import type { Analysis, Deck, LivePlayer } from "./model";
 import type { DirectPeer } from "./ManualLibrary";
 type Snapshot = {
-  jogCapture?: { active: boolean; session: string; remainingMs?: number };
+  jogCapture?: {
+    active: boolean;
+    session: string;
+    remainingMs?: number;
+    profile?: string;
+  };
   enabled: boolean;
   error: string | null;
   decks: LivePlayer[];
@@ -24,6 +30,60 @@ export function playerSlots(players: LivePlayer[]): (LivePlayer | undefined)[] {
   return slots;
 }
 const empty: Analysis = { detail: null, preview: null, track: null };
+// During a load some players report rapidly changing internal scan positions,
+// including temporary playing/paused states, before arriving at the cue.
+export class LoadPositions {
+  private decks = new Map<
+    number,
+    {
+      key: string | null;
+      until: number;
+      cueAt: number | null;
+      cuePosition: number | null;
+    }
+  >();
+  visible(player: LivePlayer, now: number): boolean {
+    const key = player.trackKey ?? null;
+    let state = this.decks.get(player.number);
+    if (!state) {
+      this.decks.set(player.number, {
+        key,
+        until: 0,
+        cueAt: null,
+        cuePosition: null,
+      });
+      return true;
+    }
+    if (
+      state.key !== key ||
+      (player.playState === "loading" && state.until === 0)
+    ) {
+      state = {
+        key,
+        until: key ? now + 4000 : 0,
+        cueAt: null,
+        cuePosition: null,
+      };
+      this.decks.set(player.number, state);
+    }
+    if (!state.until) return true;
+    if (player.playState === "cued" && player.position !== null) {
+      if (
+        state.cuePosition === null ||
+        Math.abs(player.position - state.cuePosition) > 0.15
+      ) {
+        state.cueAt = now;
+        state.cuePosition = player.position;
+      }
+      if (state.cueAt !== null && now - state.cueAt >= 600) state.until = 0;
+    } else {
+      state.cueAt = null;
+      state.cuePosition = null;
+    }
+    if (now >= state.until) state.until = 0;
+    return state.until === 0;
+  }
+}
 // Pin an observation to its first browser arrival; SSE heartbeats and backend
 // timer snapshots must not renew the lifetime of an old UDP packet.
 export class ObservationTimes {
@@ -73,6 +133,7 @@ export function liveDeck(
     motion:
       connected && player.position !== null
         ? {
+            source: player.positionSource,
             key: player.trackKey ?? "",
             cued: player.playState === "cued",
             position: player.position,
@@ -80,6 +141,7 @@ export function liveDeck(
             observedAt,
             observationId: player.observationId ?? undefined,
             quality: player.positionQuality,
+            maxAgeMs: player.positionSource === "usb-bp" ? 200 : undefined,
             playing:
               player.playing ??
               ["playing", "looping", "cue play"].includes(
@@ -121,6 +183,7 @@ export function useLiveDecks() {
     let stopped = false;
     let lastMessage = performance.now();
     const observationTimes = new ObservationTimes();
+    const loadPositions = new LoadPositions();
     const assets = new Map<string, Analysis>();
     const pending = new Map<string, AbortController>();
     const retryAfter = new Map<string, number>();
@@ -129,11 +192,15 @@ export function useLiveDecks() {
     function accept(snapshot: Snapshot, fromHost = true) {
       latest = snapshot;
       syncJogTrace(snapshot.jogCapture);
+      observeBugCapture(snapshot.jogCapture);
       recordJogSnapshot(snapshot.decks);
       if (fromHost) lastMessage = performance.now();
       const receivedAt = performance.now();
       const slots = playerSlots(snapshot.decks);
       const players = slots.filter((p): p is LivePlayer => !!p);
+      const visiblePositions = slots.map((player) =>
+        player ? loadPositions.visible(player, receivedAt) : false,
+      );
       // Status updates must not wait for the larger analysis transfer.
       const publish = () => {
         if (!stopped)
@@ -144,7 +211,9 @@ export function useLiveDecks() {
             decks: [0, 1].map((i) =>
               slots[i]
                 ? liveDeck(
-                    slots[i],
+                    visiblePositions[i]
+                      ? slots[i]
+                      : { ...slots[i], position: null },
                     assets.get(slots[i].trackKey ?? ""),
                     receivedAt,
                     observationTimes.resolve(slots[i], receivedAt),
@@ -228,10 +297,13 @@ export function useLiveDecks() {
         }));
     }
     stream.onmessage = (event) => {
+      const started = performance.now();
       try {
         accept(JSON.parse(event.data) as Snapshot);
       } catch {
         disconnected();
+      } finally {
+        recordLiveTiming(performance.now() - started);
       }
     };
     stream.onerror = disconnected;

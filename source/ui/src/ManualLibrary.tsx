@@ -95,7 +95,7 @@ export function ManualLibrary({
                 inputMode="decimal"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder={number === 1 ? "10.80.1.200" : "CDJ 2 IP address"}
+                placeholder={`CDJ ${number} IP address`}
                 value={connected ? peer.ip : ips[number - 1]}
                 disabled={connected || busy !== null}
                 onChange={(e) =>

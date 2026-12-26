@@ -56,7 +56,7 @@ async fn info(State(state): State<Arc<Desktop>>) -> Json<Value> {
         })
         .collect();
     Json(
-        json!({"product":"OneLibraryCompanion","version":env!("CARGO_PKG_VERSION"),
+        json!({"product":"CDJCompanion","version":env!("CARGO_PKG_VERSION"),
         "experiments":crate::EXPERIMENTS,"addresses":addresses,"networks":networks,
         "interface":state.interface,"hostControls":crate::host_controls::available(),"authentication":"none","configPath":state.config}),
     )
@@ -76,7 +76,7 @@ async fn usb_info() -> Result<Json<Value>, (StatusCode, String)> {
     }
     tokio::task::spawn_blocking(|| {
         let output = std::process::Command::new("/usr/bin/python3")
-            .args(["/usr/lib/onelibrarycompanion/olc-usb.py", "list"])
+            .args(["/usr/lib/cdjcompanion/cdjc-usb.py", "list"])
             .output()
             .map_err(|e| (StatusCode::CONFLICT, e.to_string()))?;
         if !output.status.success() {
@@ -136,9 +136,9 @@ async fn usb_unmount(
                 "--on-active=2s",
                 "--timer-property=AccuracySec=1ms",
                 "--timer-property=RemainAfterElapse=no",
-                "--unit=olc-request-usb",
+                "--unit=cdjc-request-usb",
                 "/usr/bin/python3",
-                "/usr/lib/onelibrarycompanion/olc-usb.py",
+                "/usr/lib/cdjcompanion/cdjc-usb.py",
                 "unmount",
                 &request.device,
                 &url,
@@ -193,12 +193,12 @@ fn data_directory(root: &Path, packaged: bool) -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| root.to_owned());
     if cfg!(target_os = "macos") {
-        home.join("Library/Application Support/OneLibraryCompanion")
+        home.join("Library/Application Support/CDJCompanion")
     } else {
         std::env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
             .unwrap_or_else(|| home.join(".local/share"))
-            .join("onelibrarycompanion")
+            .join("cdjcompanion")
     }
 }
 fn bind_listener(address: SocketAddr) -> std::io::Result<tokio::net::TcpListener> {
@@ -266,7 +266,9 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("source/ui/dist"));
     if !ui.join("index.html").is_file() {
-        return Err("OLC interface is missing. Build or reinstall the application.".into());
+        return Err(
+            "CDJCompanion interface is missing. Build or reinstall the application.".into(),
+        );
     }
     let data = data_directory(&root, packaged);
     std::fs::create_dir_all(&data)?;
@@ -303,10 +305,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         data,
     )
     .merge(desktop);
-    println!(
-        "OneLibraryCompanion {}: http://{bind}",
-        env!("CARGO_PKG_VERSION")
-    );
+    println!("CDJCompanion {}: http://{bind}", env!("CARGO_PKG_VERSION"));
     axum::serve(listener, app)
         .with_graceful_shutdown(async {
             let mut term =

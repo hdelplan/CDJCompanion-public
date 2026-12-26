@@ -18,7 +18,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#define HASH_FILE "/Library/Application Support/OneLibraryCompanion/Networking/host.cdhash"
+#define HASH_FILE "/Library/Application Support/CDJCompanion/Networking/host.cdhash"
 
 static bool trusted(int client, const char *hash_file, uid_t owner) {
     uid_t uid; gid_t gid;
@@ -91,7 +91,7 @@ static void handle(int client) {
     if (!trusted(client, HASH_FILE, 0)) { reply(client, EACCES, -1); return; }
     char request[4];
     if (recv(client, request, sizeof(request), MSG_WAITALL) != sizeof(request)) return;
-    if (!memcmp(request, "OLC?", 4)) { reply(client, 0, -1); return; }
+    if (!memcmp(request, "CDJCompanion?", 4)) { reply(client, 0, -1); return; }
     if (memcmp(request, "OLC1", 4)) { reply(client, EINVAL, -1); return; }
     int fd = open_port();
     if (fd < 0) { reply(client, errno, -1); return; }

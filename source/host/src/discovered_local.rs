@@ -231,7 +231,7 @@ impl Session {
             self.jobs.abort_all();
             self.busy.clear();
             for (_, waiting) in std::mem::take(&mut self.waiting) {
-                let _ = waiting.command.reply.send(json!({"outcome":if waiting.sent.is_some(){"unknown"}else{"error"},"message":"Local USB source number 4 conflicts with another player. Check the CDJs and restart OLC once number 4 is free."}));
+                let _ = waiting.command.reply.send(json!({"outcome":if waiting.sent.is_some(){"unknown"}else{"error"},"message":"Local USB source number 4 conflicts with another player. Check the CDJs and restart CDJCompanion once number 4 is free."}));
             }
             return Ok(());
         }

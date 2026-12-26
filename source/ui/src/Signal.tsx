@@ -1,3 +1,7 @@
+import { WaveformStrip } from "./waveformStrip";
+import { bandRasterTiming } from "./bandGeometry";
+import { sameSignalCues } from "./signalFrame";
+import { createCanvasSurface } from "./canvasSurface";
 import { recordRenderPerformance } from "./renderPerformance";
 import { recordJogFrame } from "./jogTrace";
 import { useEffect, useRef } from "react";
@@ -53,7 +57,9 @@ export function Signal({
   };
   useEffect(() => {
     const canvas = ref.current!;
+    const surface = createCanvasSurface(canvas);
     const clock = new PlaybackClock();
+    const strip = new WaveformStrip(surface);
     let frame = 0,
       dirty = true,
       lastPosition = -1,
@@ -63,7 +69,9 @@ export function Signal({
       positionJumps = 0,
       previousPosition: number | null = null;
     let previousFrame = 0,
-      measuredAt = 0;
+      measuredAt = 0,
+      drawCount = 0,
+      drawsSinceMeasurement = 0;
     const intervals: number[] = [],
       costs: number[] = [];
     const render = (now: number) => {
@@ -93,9 +101,28 @@ export function Signal({
         positionJumps++;
       previousPosition = position;
       let drawCost = 0;
-      if (dirty || p !== lastProps || position !== lastPosition) {
+      if (
+        dirty ||
+        position !== lastPosition ||
+        p.wave !== lastProps.wave ||
+        p.motion?.playing !== lastProps.motion?.playing ||
+        p.motion?.direct !== lastProps.motion?.direct ||
+        p.motion?.cued !== lastProps.motion?.cued ||
+        p.motion?.quality !== lastProps.motion?.quality ||
+        p.motion?.rate !== lastProps.motion?.rate ||
+        p.settings !== lastProps.settings ||
+        p.overview !== lastProps.overview ||
+        p.duration !== lastProps.duration ||
+        !sameSignalCues(p.cues, lastProps.cues) ||
+        p.beats !== lastProps.beats ||
+        p.loop?.start !== lastProps.loop?.start ||
+        p.loop?.end !== lastProps.loop?.end ||
+        p.loop?.beats !== lastProps.loop?.beats ||
+        (p.motion?.tempoRate ?? p.motion?.rate) !==
+          (lastProps.motion?.tempoRate ?? lastProps.motion?.rate)
+      ) {
         const drawAt = performance.now();
-        draw(canvas, p.wave, position, p.overview, p.settings.window, {
+        const options = {
           anchor: p.settings.playhead === "third" ? 1 / 3 : 0.5,
           playheadColor:
             p.settings.playheadColor === "red" ? "#ff0000" : "#eeeeee",
@@ -105,8 +132,24 @@ export function Signal({
           loop: p.loop,
           cues: p.cues,
           beats: p.beats,
-        });
+        };
+        if (p.overview)
+          draw(canvas, p.wave, position, true, p.settings.window, {
+            ...options,
+            surface,
+          });
+        else
+          strip.render(
+            p.wave,
+            position,
+            p.settings.window,
+            options,
+            p.motion,
+            now,
+          );
         drawCost = performance.now() - drawAt;
+        drawCount++;
+        drawsSinceMeasurement++;
         costs.push(drawCost);
         if (costs.length > 120) costs.shift();
         lastProps = p;
@@ -125,6 +168,15 @@ export function Signal({
       if (now - measuredAt > 1000 && intervals.length) {
         const sorted = [...intervals].sort((a, b) => a - b);
         const stats = {
+          ...bandRasterTiming(surface.context),
+          ...strip.stats,
+          drawCount,
+          drawsPerSecond:
+            (drawsSinceMeasurement * 1000) / Math.max(1, now - measuredAt),
+          positionSource: p.motion?.source,
+          observationAgeMs: p.motion
+            ? now - (p.motion.observedAt ?? p.motion.receivedAt)
+            : null,
           longFrames,
           worstFrame,
           positionJumps,
@@ -139,10 +191,12 @@ export function Signal({
         canvas.dataset.renderStats = JSON.stringify(stats);
         if (!p.overview) recordRenderPerformance(canvas, stats);
         measuredAt = now;
+        drawsSinceMeasurement = 0;
       }
       frame = requestAnimationFrame(render);
     };
     const invalidateSize = () => {
+      surface.dirty = true;
       dirty = true;
     };
     addEventListener("resize", invalidateSize);
@@ -152,12 +206,14 @@ export function Signal({
     return () => {
       removeEventListener("resize", invalidateSize);
       observer.disconnect();
+      strip.dispose();
       cancelAnimationFrame(frame);
     };
   }, []);
   const pinch = useRef<{ distance: number; window: number } | null>(null);
   return (
-    <canvas
+    <div
+      className="signal-surface"
       style={{ touchAction: onZoom ? "none" : "auto" }}
       onTouchStart={(e) => {
         if (!onZoom || e.touches.length !== 2) return;
@@ -196,10 +252,14 @@ export function Signal({
       onTouchCancel={() => {
         pinch.current = null;
       }}
-      ref={ref}
-      aria-label={
-        overview ? "Track overview waveform" : "Scrolling three-band waveform"
-      }
-    />
+    >
+      <canvas
+        ref={ref}
+        className="signal-overlay"
+        aria-label={
+          overview ? "Track overview waveform" : "Scrolling three-band waveform"
+        }
+      />
+    </div>
   );
 }

@@ -33,7 +33,7 @@ export function LoadDiagnostics() {
               setReport(
                 new File(
                   [JSON.stringify(value, null, 2)],
-                  "olc-local-load-trace.json",
+                  "cdjc-local-load-trace.json",
                   { type: "application/json" },
                 ),
               );
@@ -56,7 +56,7 @@ export function LoadDiagnostics() {
               } else if (navigator.canShare?.({ files: [report] })) {
                 await navigator.share({
                   files: [report],
-                  title: "OLC local load diagnostics",
+                  title: "CDJCompanion local load diagnostics",
                 });
               } else {
                 const url = URL.createObjectURL(report);

@@ -187,12 +187,12 @@ mod tests {
     #[test]
     fn full_subnet_excludes_network_and_broadcast() {
         let (first, last) = range(
-            "10.80.1.172".parse().unwrap(),
+            "192.0.2.172".parse().unwrap(),
             "255.255.255.0".parse().unwrap(),
         )
         .unwrap();
-        assert_eq!(Ipv4Addr::from(first).to_string(), "10.80.1.1");
-        assert_eq!(Ipv4Addr::from(last).to_string(), "10.80.1.254");
+        assert_eq!(Ipv4Addr::from(first).to_string(), "192.0.2.1");
+        assert_eq!(Ipv4Addr::from(last).to_string(), "192.0.2.254");
         assert!(range(Ipv4Addr::LOCALHOST, "255.0.255.0".parse().unwrap()).is_none());
         assert!(range(Ipv4Addr::LOCALHOST, "255.0.0.0".parse().unwrap()).is_none());
     }

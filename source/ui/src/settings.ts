@@ -1,4 +1,8 @@
-import { parseResolution, type Resolution } from "./display";
+import {
+  parseResolution,
+  restoredResolution,
+  type Resolution,
+} from "./display";
 import {
   defaultLibraryFilters,
   parseLibraryFilters,
@@ -74,9 +78,29 @@ export function parseSettings(raw: string | null): Settings {
     return { ...defaults };
   }
 }
-export function readSettings(): Settings {
+export function readSettings(viewport?: {
+  width: number;
+  height: number;
+}): Settings {
   try {
-    return parseSettings(localStorage.getItem(settingsKey));
+    let settings = parseSettings(localStorage.getItem(settingsKey));
+    const migrationKey = "pioneercompanion.display-profiles.v1";
+    if (viewport && !localStorage.getItem(migrationKey)) {
+      settings = {
+        ...settings,
+        resolution: restoredResolution(
+          settings.resolution,
+          viewport.width,
+          viewport.height,
+        ),
+      };
+      try {
+        localStorage.setItem(migrationKey, "1");
+      } catch {
+        /* Apply in memory when storage is full. */
+      }
+    }
+    return settings;
   } catch {
     return { ...defaults };
   }

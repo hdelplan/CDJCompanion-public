@@ -112,10 +112,10 @@ export function JogDiagnostics({
               new File(
                 [JSON.stringify(report, null, 2)],
                 report.host.experiment?.profile === "sync-double-tap"
-                  ? "olc-sync-double-tap.json"
+                  ? "cdjc-sync-double-tap.json"
                   : report.host.experiment?.profile === "manual-master-handoff"
-                    ? "olc-master-handoff.json"
-                    : "olc-jog-response.json",
+                    ? "cdjc-master-handoff.json"
+                    : "cdjc-jog-response.json",
                 { type: "application/json" },
               ),
             );
@@ -273,7 +273,7 @@ export function JogDiagnostics({
               if (navigator.canShare?.({ files: [prepared] })) {
                 await navigator.share({
                   files: [prepared],
-                  title: "OLC jog response",
+                  title: "CDJCompanion jog response",
                 });
               } else {
                 const url = URL.createObjectURL(prepared);

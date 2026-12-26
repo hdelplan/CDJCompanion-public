@@ -68,12 +68,12 @@ def main():
     releases.mkdir(parents=True, exist_ok=True)
     outputs = []
     for desktop in [False, True]:
-        name = 'onelibrarycompanion' if desktop else 'onelibrarycompanion-host'
+        name = 'cdjcompanion' if desktop else 'cdjcompanion-host'
         root = base / name
         if root.exists():
             shutil.rmtree(root)
         (root / 'DEBIAN').mkdir(parents=True)
-        lib = root / 'usr/lib/onelibrarycompanion'
+        lib = root / 'usr/lib/cdjcompanion'
         lib.mkdir(parents=True)
         doc = root / f'usr/share/doc/{name}'
         doc.mkdir(parents=True)
@@ -81,31 +81,35 @@ def main():
         shutil.copy2('THIRD_PARTY_NOTICES.md', doc / 'THIRD_PARTY_NOTICES.md')
         shutil.copy2('docs/distribution.md', doc / 'README.md')
         if desktop:
-            shutil.copy2('source/desktop/linux/olc.py', lib / 'olc.py')
-            (lib / 'olc.py').chmod(0o755)
+            shutil.copy2('source/desktop/linux/cdjc.py', lib / 'cdjc.py')
+            (lib / 'cdjc.py').chmod(0o755)
             bin_dir = root / 'usr/bin'
             bin_dir.mkdir(parents=True)
-            (bin_dir / 'olc').symlink_to('../lib/onelibrarycompanion/olc.py')
+            (bin_dir / 'cdjc').symlink_to('../lib/cdjcompanion/cdjc.py')
             apps = root / 'usr/share/applications'
             apps.mkdir(parents=True)
-            shutil.copy2('packaging/onelibrarycompanion.desktop', apps / 'onelibrarycompanion.desktop')
-            icons = root / 'usr/share/icons/hicolor/scalable/apps'
-            icons.mkdir(parents=True)
-            shutil.copy2('packaging/olc.svg', icons / 'onelibrarycompanion.svg')
-            deps = f'onelibrarycompanion-host (= {version}), python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1'
+            shutil.copy2('packaging/cdjcompanion.desktop', apps / 'cdjcompanion.desktop')
+            for size in (48, 128, 512):
+                icons = root / f'usr/share/icons/hicolor/{size}x{size}/apps'
+                icons.mkdir(parents=True)
+                shutil.copy2(f'packaging/cdjcompanion-{size}.png', icons / 'cdjcompanion.png')
+            deps = f'cdjcompanion-host (= {version}), python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1'
         else:
-            shutil.copy2('packaging/olc-usb.py', lib / 'olc-usb.py')
-            shutil.copy2(args.binary, lib / 'olc-host')
-            (lib / 'olc-host').chmod(0o755)
+            shutil.copy2('packaging/cdjc-usb.py', lib / 'cdjc-usb.py')
+            shutil.copy2(args.binary, lib / 'cdjc-host')
+            (lib / 'cdjc-host').chmod(0o755)
             shutil.copytree('source/ui/dist', lib / 'dist')
             shutil.copytree('third-party-licenses', doc / 'third-party-licenses')
             units = root / 'usr/lib/systemd/user'
             units.mkdir(parents=True)
-            shutil.copy2('packaging/olc-host.service', units / 'olc-host.service')
-            shutil.copy2('packaging/olc-host.postinst', root / 'DEBIAN/postinst')
+            shutil.copy2('packaging/cdjc-host.service', units / 'cdjc-host.service')
+            shutil.copy2('packaging/cdjc-host.postinst', root / 'DEBIAN/postinst')
             (root / 'DEBIAN/postinst').chmod(0o755)
-            deps = 'libc6 (>= 2.36), libgcc-s1, libcap2-bin, python3, udisks2, util-linux, sudo'
-        (root / 'DEBIAN/control').write_text(f'Package: {name}\nVersion: {version}\nArchitecture: {args.arch}\nMaintainer: OLC maintainers <noreply@onelibrarycompanion.local>\nSection: sound\nPriority: optional\nDepends: {deps}\nDescription: OneLibraryCompanion CDJ companion\n Native and LAN interfaces for CDJ libraries, status and set history.\n')
+            rules = root / 'usr/lib/udev/rules.d'
+            rules.mkdir(parents=True)
+            shutil.copy2('packaging/linux/70-cdjc-cdj-usb.rules', rules / '70-cdjc-cdj-usb.rules')
+            deps = 'libusb-1.0-0, libc6 (>= 2.36), libgcc-s1, libcap2-bin, python3, udisks2, util-linux, sudo'
+        (root / 'DEBIAN/control').write_text(f'Package: {name}\nVersion: {version}\nArchitecture: {args.arch}\nMaintainer: CDJCompanion maintainers <noreply@cdjcompanion.local>\nSection: sound\nPriority: optional\nDepends: {deps}\nDescription: CDJCompanion for networked CDJ players\n Native and LAN interfaces for CDJ libraries, status and set history.\n')
         output = releases / f'{name}_{version}_{args.arch}.deb'
         if shutil.which('dpkg-deb'):
             subprocess.run(['dpkg-deb', '--build', '--root-owner-group', str(root), str(output)], check=True)

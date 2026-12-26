@@ -1,3 +1,4 @@
+import { drawTileBands } from "./bandTileCache";
 // Envelope caching adapted from P2GR/DJM-Rec-for-Android.
 // Native PWV7 heights are already display envelopes; do not sqrt them again.
 // MIT attribution: THIRD_PARTY_NOTICES.md. Position comes from CDJ telemetry.
@@ -7,7 +8,7 @@ const cache = new WeakMap<Wave, Map<string, Path2D[]>>();
 export function bandHeight(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
 }
-export function drawBands(
+export function drawVectorBands(
   ctx: CanvasRenderingContext2D,
   wave: Wave,
   start: number,
@@ -44,14 +45,25 @@ export function drawBands(
       paths = masks.map(() => new Path2D());
       const offset = tile * tileSize;
       const count = Math.min(tileSize, wave.columns.length - offset - 1);
+      // Reuse envelopes across the seven bands and their mirrored vertices.
+      // Avoid allocating filter/map arrays for every point on a cache miss.
+      const low = new Float64Array(count + 1);
+      const mid = new Float64Array(count + 1);
+      const high = new Float64Array(count + 1);
+      for (let i = 0; i <= count; i++) {
+        const c = wave.columns[offset + i];
+        low[i] = bandHeight(c.low * (emphasis ? 1.15 : 1));
+        mid[i] = bandHeight(c.mid);
+        high[i] = bandHeight(c.high);
+      }
       for (let band = 0; band < masks.length; band++) {
-        const amplitude = (i: number) => {
-          const c = wave.columns[offset + i];
-          const heights = [c.low * (emphasis ? 1.15 : 1), c.mid, c.high];
-          return Math.min(
-            ...heights.filter((_, i) => masks[band] & (1 << i)).map(bandHeight),
+        const mask = masks[band];
+        const amplitude = (i: number) =>
+          Math.min(
+            mask & 1 ? low[i] : 1,
+            mask & 2 ? mid[i] : 1,
+            mask & 4 ? high[i] : 1,
           );
-        };
         paths[band].moveTo(0, -amplitude(0));
         for (let i = 1; i <= count; i++) paths[band].lineTo(i, -amplitude(i));
         for (let i = count; i >= 0; i--) paths[band].lineTo(i, amplitude(i));
@@ -79,4 +91,149 @@ export function drawBands(
     }
   }
   ctx.restore();
+}
+
+// Paths are cheap to submit but are rasterized again by the browser/GPU on
+// every moving frame. Cache a viewport with a pixel gutter at the exact current
+// scale; scrolling within it then needs one image copy instead of many fills.
+const rasters = new WeakMap<
+  CanvasRenderingContext2D,
+  {
+    wave: Wave;
+    scale: number;
+    height: number;
+    density: number;
+    emphasis: boolean;
+    origin: number;
+    image: HTMLCanvasElement;
+  }
+>();
+const rasterTimings = new WeakMap<
+  CanvasRenderingContext2D,
+  {
+    rasterFills: number;
+    rasterFillTotalMs: number;
+    rasterFillMaxMs: number;
+  }
+>();
+export function bandRasterTiming(ctx: CanvasRenderingContext2D | null) {
+  return ctx ? rasterTimings.get(ctx) : undefined;
+}
+export function drawViewportBands(
+  ctx: CanvasRenderingContext2D,
+  wave: Wave,
+  start: number,
+  visible: number,
+  width: number,
+  height: number,
+  emphasis: boolean,
+) {
+  if (!(visible > 0 && width > 0 && height > 0)) return;
+  // At close zoom the geometry is already small; avoid an unnecessary copy.
+  if (visible <= tileSize) {
+    drawVectorBands(ctx, wave, start, visible, width, height, emphasis);
+    return;
+  }
+  const density = ctx.getTransform().a;
+  const scale = width / visible;
+  const gutter = 128;
+  const pixelWidth = Math.ceil(width * density) + gutter * 2;
+  const pixelHeight = Math.ceil(height * density);
+  if (
+    !(density > 0) ||
+    pixelWidth > 8192 ||
+    pixelWidth * pixelHeight > 8_000_000
+  ) {
+    drawVectorBands(ctx, wave, start, visible, width, height, emphasis);
+    return;
+  }
+  let raster = rasters.get(ctx);
+  const same =
+    raster &&
+    raster.wave === wave &&
+    raster.scale === scale &&
+    raster.height === height &&
+    raster.density === density &&
+    raster.emphasis === emphasis;
+  let offset = raster ? (start - raster.origin) * scale * density : -1;
+  if (!same || offset < 0 || offset + width * density > raster!.image.width) {
+    const fillStarted = performance.now();
+    const image = document.createElement("canvas");
+    image.width = pixelWidth;
+    image.height = pixelHeight;
+    // Prepare the cached envelope on the CPU. On the Pi, GPU path fills here
+    // contend with scrolling/compositing and defer expensive raster flushes.
+    // Only this offscreen bitmap uses the software hint; visible canvases keep
+    // their normal presentation path.
+    const paint = image.getContext("2d", { willReadFrequently: true });
+    if (!paint) {
+      drawVectorBands(ctx, wave, start, visible, width, height, emphasis);
+      return;
+    }
+    // Align the cached origin to physical pixels, leaving room in both jog
+    // directions. Rebuild on seeks, zoom, resize, track or bass-style changes.
+    const origin =
+      (Math.floor(start * scale * density) - gutter) / (scale * density);
+    paint.fillStyle = "#000";
+    paint.fillRect(0, 0, pixelWidth, pixelHeight);
+    paint.scale(density, density);
+    drawVectorBands(
+      paint,
+      wave,
+      origin,
+      pixelWidth / (scale * density),
+      pixelWidth / density,
+      height,
+      emphasis,
+    );
+    raster = { wave, scale, height, density, emphasis, origin, image };
+    rasters.set(ctx, raster);
+    const elapsed = performance.now() - fillStarted;
+    const timing = rasterTimings.get(ctx) ?? {
+      rasterFills: 0,
+      rasterFillTotalMs: 0,
+      rasterFillMaxMs: 0,
+    };
+    timing.rasterFills++;
+    timing.rasterFillTotalMs += elapsed;
+    timing.rasterFillMaxMs = Math.max(timing.rasterFillMaxMs, elapsed);
+    rasterTimings.set(ctx, timing);
+    offset = (start - origin) * scale * density;
+  }
+  ctx.drawImage(
+    raster!.image,
+    offset,
+    0,
+    width * density,
+    height * density,
+    0,
+    0,
+    width,
+    height,
+  );
+}
+
+export function drawBands(
+  ctx: CanvasRenderingContext2D,
+  wave: Wave,
+  start: number,
+  visible: number,
+  width: number,
+  height: number,
+  emphasis: boolean,
+) {
+  if (!(visible > 0 && width > 0 && height > 0)) return;
+  if (
+    !drawTileBands(
+      ctx,
+      wave,
+      start,
+      visible,
+      width,
+      height,
+      emphasis,
+      drawVectorBands,
+    )
+  )
+    drawViewportBands(ctx, wave, start, visible, width, height, emphasis);
 }

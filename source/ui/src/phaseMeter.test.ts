@@ -23,7 +23,7 @@ test("phase follows variable beatgrid intervals and rejects missing coverage", (
   assert.equal(beatAt(0, []), null);
 });
 
-test("comparison rejects stale, coarse, disconnected and manual movement", () => {
+test("comparison accepts fresh precise paused and jog positions while rejecting unreliable readings", () => {
   const deck = {
     source: "live",
     position: 2,
@@ -41,12 +41,22 @@ test("comparison rejects stale, coarse, disconnected and manual movement", () =>
   } as Deck;
   assert.equal(comparisonReady(deck, 500), true);
   assert.equal(comparisonReady(deck, 1200), false);
+  for (const changes of [
+    { playing: false, direct: true },
+    { playing: true, direct: true },
+    { playing: false, direct: true, quality: "held" },
+  ])
+    assert.equal(
+      comparisonReady(
+        { ...deck!, motion: { ...deck!.motion!, ...changes } } as Deck,
+        500,
+      ),
+      true,
+    );
   assert.equal(comparisonReady(null, 500), false);
   for (const changes of [
-    { direct: true },
-    { playing: false },
     { quality: "coarse" },
-    { quality: "held" },
+    { quality: "held", playing: true },
   ])
     assert.equal(
       comparisonReady(

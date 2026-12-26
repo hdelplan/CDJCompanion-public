@@ -1,9 +1,10 @@
 [package]
-name = "pioneer-companion-host"
-version = "0.5.0"
+name = "cdj-companion-host"
+version = "0.6.0"
 edition = "2024"
 license = "GPL-3.0-only"
 [lib]
+name = "pioneer_companion_host"
 crate-type = ["rlib", "staticlib"]
 
 [features]
@@ -12,7 +13,7 @@ experiments = []
 
 [dependencies]
 prolink = { path = "../../vendor/prolink/crates/prolink" }
-pioneer-companion-core = { path = "../core" }
+pioneer-companion-core = { package = "cdj-companion-core", path = "../core" }
 prolink-rekordbox = { path = "../../vendor/prolink/crates/prolink-rekordbox" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
@@ -31,3 +32,6 @@ sha2 = "0.10"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+hidapi = "2.6.7"

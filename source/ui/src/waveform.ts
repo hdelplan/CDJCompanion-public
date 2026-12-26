@@ -1,3 +1,9 @@
+import { sameSignalCues } from "./signalFrame";
+import {
+  createCanvasSurface,
+  measureCanvasSurface,
+  type CanvasSurface,
+} from "./canvasSurface";
 import type { Column, Wave } from "./model";
 import { drawBands } from "./bandGeometry";
 // Native-band scaling follows Beat Link's PWV7 renderer; overlap palette
@@ -98,6 +104,7 @@ export function sourceSpan(span: number, playbackRate = 1): number {
   );
 }
 export type DrawOptions = {
+  surface?: CanvasSurface;
   playbackRate?: number;
   beats?: { time: number; beatInBar: number }[];
   cues?: { time: number; hot: number; label: string; color: string }[];
@@ -118,6 +125,19 @@ const overviewImages = new WeakMap<
     image: HTMLCanvasElement;
   }
 >();
+type OverviewFrame = {
+  wave: Wave;
+  width: number;
+  height: number;
+  density: number;
+  cursor: number;
+  duration: number;
+  color: string;
+  cues: DrawOptions["cues"];
+  loopStart: number | undefined;
+  loopEnd: number | undefined;
+};
+const overviewFrames = new WeakMap<HTMLCanvasElement, OverviewFrame>();
 export function draw(
   canvas: HTMLCanvasElement,
   wave: Wave | null,
@@ -126,19 +146,50 @@ export function draw(
   span = 8,
   options: DrawOptions = {},
 ) {
-  const width = canvas.clientWidth,
-    height = canvas.clientHeight,
-    dpr =
-      (window.devicePixelRatio || 1) *
-      (canvas.clientWidth > 0
-        ? canvas.getBoundingClientRect().width / canvas.clientWidth
-        : 1);
-  if (canvas.width !== Math.round(width * dpr))
-    canvas.width = Math.round(width * dpr);
-  if (canvas.height !== Math.round(height * dpr))
-    canvas.height = Math.round(height * dpr);
-  const ctx = canvas.getContext("2d");
+  const surface = measureCanvasSurface(
+    options.surface ?? createCanvasSurface(canvas),
+  );
+  const { width, height, density: dpr, context: ctx } = surface;
   if (!ctx || width <= 0 || height <= 0) return;
+  if (!overview || !wave?.columns.length) overviewFrames.delete(canvas);
+  if (overview && wave?.columns.length) {
+    const duration = options.duration ?? 0;
+    const current: OverviewFrame = {
+      wave,
+      width,
+      height,
+      density: dpr,
+      duration,
+      cursor:
+        duration > 0
+          ? Math.min(
+              width - 2,
+              Math.max(
+                0,
+                Math.round(
+                  width * Math.max(0, Math.min(1, position / duration)),
+                ) - 1,
+              ),
+            )
+          : -1,
+      color: options.playheadColor ?? "#eeeeee",
+      cues: options.cues,
+      loopStart: options.loop?.start,
+      loopEnd: options.loop?.end,
+    };
+    const previous = overviewFrames.get(canvas);
+    if (
+      previous &&
+      (Object.keys(current) as (keyof OverviewFrame)[]).every((key) =>
+        key === "cues"
+          ? sameSignalCues(current.cues, previous.cues)
+          : current[key] === previous[key],
+      )
+    )
+      return;
+    overviewFrames.set(canvas, current);
+  }
+
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, width, height);
@@ -243,21 +294,49 @@ export function draw(
       }
     }
 
-    const fraction = overview
-      ? Math.max(0, Math.min(1, position / duration))
-      : anchor;
-    const x = Math.min(
-      width - 2,
-      Math.max(0, Math.round(width * fraction) - 1),
+    paintPlayhead(
+      ctx,
+      width,
+      height,
+      overview ? Math.max(0, Math.min(1, position / duration)) : anchor,
+      options.playheadColor ?? "#eeeeee",
+      !overview,
     );
-    ctx.fillStyle = options.playheadColor ?? "#eeeeee";
-    ctx.fillRect(x, 0, 2, height);
-    if (!overview) {
-      ctx.beginPath();
-      ctx.moveTo(x - 4, 0);
-      ctx.lineTo(x + 6, 0);
-      ctx.lineTo(x + 1, 6);
-      ctx.fill();
-    }
   }
+}
+
+function paintPlayhead(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  fraction: number,
+  color: string,
+  triangle: boolean,
+) {
+  const x = Math.min(width - 2, Math.max(0, Math.round(width * fraction) - 1));
+  ctx.fillStyle = color;
+  ctx.fillRect(x, 0, 2, height);
+  if (triangle) {
+    ctx.beginPath();
+    ctx.moveTo(x - 4, 0);
+    ctx.lineTo(x + 6, 0);
+    ctx.lineTo(x + 1, 6);
+    ctx.fill();
+  }
+}
+export function drawFixedPlayhead(
+  surface: CanvasSurface,
+  anchor: number,
+  color: string,
+) {
+  const {
+    context: ctx,
+    width,
+    height,
+    density,
+  } = measureCanvasSurface(surface);
+  if (!ctx) return;
+  ctx.setTransform(density, 0, 0, density, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  paintPlayhead(ctx, width, height, anchor, color, true);
 }

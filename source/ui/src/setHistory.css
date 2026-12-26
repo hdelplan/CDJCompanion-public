@@ -18,7 +18,7 @@
   margin-right: auto;
 }
 .set-toolbar h1 {
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale, 1));
   font-weight: 500;
   margin: 5px 0 0;
   letter-spacing: 1px;
@@ -26,7 +26,7 @@
 .set-toolbar button,
 .set-export button,
 .set-track-toolbar button {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   border-color: #40515d;
   background: #1d272f;
 }
@@ -39,7 +39,7 @@
   background: #118fa7;
 }
 .set-recording {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 1px;
   color: #8f9eaa;
   margin-right: 10px;
@@ -97,7 +97,7 @@
   border-left: 2px solid #42b9e3;
 }
 .set-sidebar strong {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -105,7 +105,7 @@
 }
 .set-sidebar button > span {
   color: #b3c1cb;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .set-sidebar small {
   display: flex;
@@ -115,7 +115,7 @@
 }
 .set-sidebar em {
   font-style: normal;
-  font-size: 8px;
+  font-size: calc(8px * var(--text-scale, 1));
   letter-spacing: 1px;
   border: 1px solid #586474;
   color: #c1b48d;
@@ -123,7 +123,7 @@
   margin-left: auto;
 }
 .set-sidebar-empty {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   line-height: 1.7;
   color: #80909f;
   padding: 12px;
@@ -134,7 +134,7 @@
   justify-content: space-between;
   margin-top: 25px;
   color: #8d9baa;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 .set-main {
   flex: 1;
@@ -160,7 +160,7 @@
   min-width: 0;
   margin: 4px 0 5px;
   padding: 3px 5px;
-  font-size: 23px;
+  font-size: calc(23px * var(--text-scale, 1));
   font-weight: 500;
   color: #e9edf1;
   background: #192229;
@@ -172,7 +172,7 @@
 }
 .set-heading p {
   color: #a3b1bd;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   margin: 0;
 }
 .set-count {
@@ -182,12 +182,12 @@
   margin-top: 7px;
 }
 .set-count strong {
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
   font-weight: 500;
   color: #8cd6e5;
 }
 .set-count span {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 1.5px;
   color: #95a6b3;
 }
@@ -202,7 +202,7 @@
   grid-template-columns: 65px minmax(0, 1fr);
   align-items: start;
   gap: 8px;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 1.5px;
   color: #90a4b3;
 }
@@ -241,7 +241,7 @@
   background: #171f26;
   border-top: 1px solid #293641;
   border-bottom: 1px solid #293641;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 1px;
 }
 .set-track-toolbar > span {
@@ -249,12 +249,12 @@
 }
 .set-track-toolbar small {
   margin-left: 12px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 0;
 }
 .set-track-toolbar button {
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 .set-table-wrap {
   overflow: auto;
@@ -265,7 +265,7 @@
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .set-table th {
   text-align: left;
@@ -275,7 +275,7 @@
   z-index: 1;
   padding: 10px 12px;
   color: #8da4b5;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 1px;
 }
 .set-table th:first-child {
@@ -313,7 +313,7 @@
   font-variant-numeric: tabular-nums;
 }
 .set-track-title {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 500;
   display: block;
   overflow: hidden;
@@ -330,7 +330,7 @@
   color: #9ad1df;
   background: #223740;
   padding: 4px 7px;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 .set-unrated {
   color: #43545f;
@@ -340,7 +340,7 @@
   margin-right: 4px;
   background: #24343f;
   border: 1px solid #3c515f;
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
 }
 .set-export {
   display: flex;
@@ -352,13 +352,13 @@
   flex-shrink: 0;
 }
 .set-export > span {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   letter-spacing: 1.5px;
   color: #8fa5b6;
   margin-right: auto;
 }
 .set-export select {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   background: #111c24;
   border-color: #3f505c;
 }
@@ -374,12 +374,12 @@
 }
 .set-footer > span {
   color: #6caeae;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 1px;
   white-space: nowrap;
 }
 .set-footer small {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -389,7 +389,7 @@
   padding: 9px 20px;
   background: #442b20;
   color: #ffd3ae;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   flex-shrink: 0;
 }
 .set-notice {
@@ -414,29 +414,29 @@
   border-bottom: 1px solid #445967;
 }
 .set-import strong {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .set-import p {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #aabdc9;
   max-width: 450px;
   margin: 5px 0;
 }
 .set-import select {
   max-width: 220px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .set-import button {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .set-recovery {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   padding: 8px 26px;
   color: #edca92;
   background: #322c20;
 }
 .set-recovery button {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   margin-left: 10px;
   padding: 5px 8px;
 }
@@ -446,19 +446,19 @@
   color: #9aadb9;
 }
 .set-empty h3 {
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   color: #cedde7;
   font-weight: 400;
 }
 .set-empty p {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.8;
 }
 .set-welcome {
   margin: auto;
 }
 .set-welcome h2 {
-  font-size: 29px;
+  font-size: calc(29px * var(--text-scale, 1));
   color: #dceaf2;
   font-weight: 400;
   margin-top: 15px;
@@ -475,7 +475,7 @@
   padding: 8px 14px;
   background: #1b3542;
   color: #9ad5e5;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 
 .set-toolbar .set-cancel {
@@ -545,7 +545,7 @@
 }
 .set-split-control small {
   color: #8fa0ae;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   line-height: 1.4;
   text-align: center;
 }

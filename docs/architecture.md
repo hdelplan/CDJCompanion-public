@@ -1,6 +1,6 @@
 # Architecture
 
-OLC has one host session shared by a native desktop window and LAN browsers. The host owns the CDJ network connection, library catalogs, local music serving and durable history. Clients render snapshots and submit explicit commands; browser lifetime does not control recording.
+CDJCompanion has one host session shared by a native desktop window and LAN browsers. The host owns the CDJ network connection, library catalogs, local music serving and durable history. Clients render snapshots and submit explicit commands; browser lifetime does not control recording.
 
 ## Components
 
@@ -33,9 +33,9 @@ Every library request includes its source generation. Media removal/replacement 
 
 For a host-attached USB, `local_serving.rs` prepares the original file and exported metadata/analysis off the observation loop. The discovery or manual-IP session announces virtual source 4 through its existing discovery/status sockets; NFS/dbserver provide file and metadata access. The target must query the source before a load can proceed. Fresh stopped status and source identity are checked again before sending.
 
-One local USB library is selected for each serving session. Requested tracks retain the USB database's original track IDs, and compatible audio retains its original exported path. Converted audio uses a separate cache path with the same track ID. Their files remain available while another track is selected. Source paths are confined to the USB root, and file/analysis sizes are bounded. Compatible originals are served unchanged; known incompatible local tracks are decoded and resampled into a host-owned PCM cache before loading. The serving session retains each converted file for as long as it is needed. NFS returns full hardware-sized audio reads within the UDP payload limit, with a dedicated send buffer. OLC does not send a remote play command.
+One local USB library is selected for each serving session. Requested tracks retain the USB database's original track IDs, and compatible audio retains its original exported path. Converted audio uses a separate cache path with the same track ID. Their files remain available while another track is selected. Source paths are confined to the USB root, and file/analysis sizes are bounded. Compatible originals are served unchanged; known incompatible local tracks are decoded and resampled into a host-owned PCM cache before loading. The serving session retains each converted file for as long as it is needed. NFS returns full hardware-sized audio reads within the UDP payload limit, with a dedicated send buffer. CDJCompanion does not send a remote play command.
 
-Platform policy exposes local playback only where the desktop package supplies port-111 access. The Pi installer grants a file capability to the host executable. On Mac, a launchd-managed Unix-socket broker supplies a bound UDP 111 socket through SCM_RIGHTS. It authenticates a kernel-provided audit token against the installed host code hash; only that signed executable can request the fixed port. The broker closes its copy after transfer. OLC owns the socket lifetime and all NFS parsing and file access as the logged-in user. The administrator-installed package pins the host signature and includes removal tooling.
+Platform policy exposes local playback only where the desktop package supplies port-111 access. The Pi installer grants a file capability to the host executable. On Mac, a launchd-managed Unix-socket broker supplies a bound UDP 111 socket through SCM_RIGHTS. It authenticates a kernel-provided audit token against the installed host code hash; only that signed executable can request the fixed port. The broker closes its copy after transfer. CDJCompanion owns the socket lifetime and all NFS parsing and file access as the logged-in user. The administrator-installed package pins the host signature and includes removal tooling.
 
 ## HTTP interfaces
 

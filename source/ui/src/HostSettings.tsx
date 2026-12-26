@@ -19,7 +19,7 @@ export function HostSettings() {
   >([]);
   const [usbDevice, setUsbDevice] = useState("");
   const [usbJob, setUsbJob] = useState(
-    () => sessionStorage.getItem("olc-usb-job") ?? "",
+    () => sessionStorage.getItem("cdjc-usb-job") ?? "",
   );
   useEffect(() => {
     if (!info?.hostControls) return;
@@ -35,12 +35,12 @@ export function HostSettings() {
           setMessage(next.result.message);
           if (next.result.state !== "running") {
             setUsbJob("");
-            sessionStorage.removeItem("olc-usb-job");
+            sessionStorage.removeItem("cdjc-usb-job");
             setBusy(false);
           }
         }
       } catch {
-        /* OLC briefly stops while the USB is unmounted. */
+        /* CDJCompanion briefly stops while the USB is unmounted. */
       }
     };
     void poll();
@@ -76,16 +76,16 @@ export function HostSettings() {
       if (!response.ok) throw Error(await response.text());
       if (confirmedAction === "usb") {
         const next = await response.json();
-        sessionStorage.setItem("olc-usb-job", next.job);
+        sessionStorage.setItem("cdjc-usb-job", next.job);
         setUsbJob(next.job);
         setMessage(
-          "Unmounting USB. Keep it connected until OLC confirms it is safe to remove.",
+          "Unmounting USB. Keep it connected until CDJCompanion confirms it is safe to remove.",
         );
         return;
       }
       setMessage(
         confirmedAction === "restart"
-          ? "OLC is restarting. Refresh this page in a few seconds."
+          ? "CDJCompanion is restarting. Refresh this page in a few seconds."
           : "The host is shutting down. Wait for shutdown to finish before unplugging power.",
       );
     } catch (e) {
@@ -141,7 +141,7 @@ export function HostSettings() {
   }, []);
   return (
     <section className="settings-panel">
-      <h2>OneLibraryCompanion {info?.version}</h2>
+      <h2>CDJCompanion {info?.version}</h2>
       <p>
         Web access is available to every device on this network, without
         pairing.
@@ -196,7 +196,7 @@ export function HostSettings() {
             });
             if (!r.ok) throw Error(await r.text());
             setMessage(
-              "Saved. Quit and reopen OLC to apply. Environment overrides take precedence.",
+              "Saved. Quit and reopen CDJCompanion to apply. Environment overrides take precedence.",
             );
           } catch (e) {
             setMessage(String(e));
@@ -208,8 +208,8 @@ export function HostSettings() {
         Save connection mode
       </button>
       <p>
-        Closing the desktop window keeps web access running. Use Quit OLC to
-        stop the service.
+        Closing the desktop window keeps web access running. Use Quit
+        CDJCompanion to stop the service.
       </p>
       {info?.hostControls && (
         <div>
@@ -231,7 +231,7 @@ export function HostSettings() {
               disabled={busy || !!usbJob}
               onClick={() => setAction(action)}
             >
-              {action === "restart" ? "Restart OLC" : "Shut down host"}
+              {action === "restart" ? "Restart CDJCompanion" : "Shut down host"}
             </button>
           ))}
         </div>
@@ -248,15 +248,15 @@ export function HostSettings() {
             {action === "usb"
               ? "Unmount USB?"
               : action === "restart"
-                ? "Restart OLC?"
+                ? "Restart CDJCompanion?"
                 : "Shut down host?"}
           </h2>
           <p id="host-action-description">
             {action === "usb"
-              ? "Turn off or disconnect the CDJs first. OLC will stop briefly to unmount this USB. Keep it plugged in until OLC confirms you can remove it. Other apps using the USB may prevent unmounting."
+              ? "Turn off or disconnect the CDJs first. CDJCompanion will stop briefly to unmount this USB. Keep it plugged in until CDJCompanion confirms you can remove it. Other apps using the USB may prevent unmounting."
               : action === "restart"
-                ? "Stop playback on players using OLC USB tracks before restarting. They may enter an emergency loop and require the track to be reloaded. All connected screens will disconnect briefly."
-                : "Stop playback on players using OLC USB tracks before shutting down. They may enter an emergency loop and require the track to be reloaded. This powers off the host; power must be restored manually."}
+                ? "Stop playback on players using CDJCompanion USB tracks before restarting. They may enter an emergency loop and require the track to be reloaded. All connected screens will disconnect briefly."
+                : "Stop playback on players using CDJCompanion USB tracks before shutting down. They may enter an emergency loop and require the track to be reloaded. This powers off the host; power must be restored manually."}
           </p>
           <div>
             <button autoFocus onClick={() => setAction(null)}>
@@ -270,7 +270,7 @@ export function HostSettings() {
               {action === "usb"
                 ? "Unmount USB"
                 : action === "restart"
-                  ? "Restart OLC"
+                  ? "Restart CDJCompanion"
                   : "Shut down host"}
             </button>
           </div>

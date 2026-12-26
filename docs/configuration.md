@@ -1,26 +1,30 @@
-# Make OLC suit your setup
+# Make CDJCompanion suit your setup
 
-Open MENU to connect your players and adjust the display and library filters.
+Start with **MENU → Display** to fit both decks on your screen. Then choose which details you want beside each waveform and which filters you use most in BROWSE.
 
 ## Navigation
 
 Click **CDJ STATUS / BROWSE** to switch between the two screens. From MENU or SET HISTORY, it returns to your last performance screen. BROWSE keeps your previous list position when you return.
 
+Swipe vertically to scroll track lists, settings, sidebars and other scrollable panels. A quick swipe continues with inertia; touch the moving panel to stop it. Taps still activate controls, and holding a track title opens preview.
+
+On a Pi display with the app chooser installed, **Exit CDJCompanion** appears beside **Restore defaults** in MENU. Confirm to close CDJCompanion and return to the chooser. Cancel keeps CDJCompanion open. Exit is blocked while the chooser cannot confirm that loaded players are stopped.
+
 ## CDJ connections
 
-Automatic discovery supports players 1 and 2 when using a USB attached to the Mac/Pi. Leave player number 4 free for OLC. **Manual IP connections** and subnet search remain available. Mac local playback also requires **Local USB Support** from the application menu.
+Automatic discovery supports players 1 and 2 when using a USB attached to the Mac/Pi. Leave player number 4 free for CDJCompanion. **Manual IP connections** and subnet search remain available. Mac local playback also requires **Local USB Support** from the application menu.
 
-For linked-CDJ operation, use automatic discovery or select the network adapter connected to the players under **CDJ discovery interface**. Automatic discovery listens for player announcements and searches again after network changes or disconnection; MENU reports the selected interface or why it is still searching. Save and restart OLC after changing connection modes.
+For linked-CDJ operation, use automatic discovery or select the network adapter connected to the players under **CDJ discovery interface**. Automatic discovery listens for player announcements and searches again after network changes or disconnection; MENU reports the selected interface or why it is still searching. Save and restart CDJCompanion after changing connection modes.
 
 To use another device, open one of the network addresses shown in MENU. Everyone connected uses the same players, libraries and set history, without a login or pairing. [Setup guide](distribution.md).
 
 ## Headless host controls
 
-When running the packaged Pi/Linux user service, MENU offers **Restart OLC** and **Shut down host**, each with a confirmation popup. Restart disconnects all screens briefly; refresh after a few seconds. Shutdown powers off the computer and requires manually restoring power to start it again. Stop playback from the host's USB before either action. Restart and shutdown are blocked until fresh CDJ status confirms those players are stopped. Interrupting OLC USB playback can cause an emergency loop and require reloading the track. Shutdown requires the account's configured administrator permission; unavailable permission is reported without scheduling shutdown. These controls appear on installations with the service integration.
+When running the packaged Pi/Linux user service, MENU offers **Restart CDJCompanion** and **Shut down host**, each with a confirmation popup. Restart disconnects all screens briefly; refresh after a few seconds. Shutdown powers off the computer and requires manually restoring power to start it again. Stop playback from the host's USB before either action. Restart and shutdown are blocked until fresh CDJ status confirms those players are stopped. Interrupting CDJCompanion USB playback can cause an emergency loop and require reloading the track. Shutdown requires the account's configured administrator permission; unavailable permission is reported without scheduling shutdown. These controls appear on installations with the service integration.
 
 ## Display
 
-**Screen resolution** defaults to Automatic, which follows the available window or fullscreen space. Presets include 1280 × 800, 1920 × 720, 1920 × 1080, 1280 × 720 and 1024 × 768. Presets keep their aspect ratio and scale to fit. Wider proportions provide wider waveforms and library rows.
+**Screen resolution** defaults to Automatic, which follows the available window or fullscreen space. Presets include 1280 × 800, 1920 × 720, 1920 × 1080, 1280 × 720 and 1024 × 768. Presets keep their aspect ratio and scale to fit. Wider proportions provide wider waveforms and library rows. Tablet-size screens retain the standard layout and compact controls; extra-wide screens use larger type, a wider library sidebar and LOAD1 / LOAD2 buttons. Display choices are saved per browser, so a Pi display and another device connected to the same host can use different layouts.
 
 Extra-wide screens (aspect ratio at least 2.3:1, including 1920 × 720) default to **Side by side**, with CDJ 1 on the left and CDJ 2 on the right. Choose **Stacked** to retain vertically stacked waveforms. **Waveform comparison** selects a CDJ-3000-style beat phase meter or the other player’s compact reference waveform above each main waveform. Tap either comparison header to switch modes. The meter uses orange and cyan-blue horizontal rails, white beat ticks and red downbeats. Comparisons show unavailable when either live deck lacks fresh, reliable playback timing or is being moved manually. Compact reference waveforms have no phrase strip; the regular whole-track overview and phrase display remain below the track details.
 
@@ -50,11 +54,11 @@ Choose small, medium or large track rows for more tracks or larger touch targets
 
 Choose **Automatic**, **WAV 16-bit**, **WAV 24-bit**, **AIFF 16-bit** or **AIFF 24-bit**. Automatic preserves supported source quality while preparing a format the destination can use. Compatible originals are always left unchanged.
 
-OLC shows conversion progress and offers cancellation during preparation. CDJ STATUS identifies the converted output once loaded. No separate audio software is required. [Local USB and conversion limits](local-usb.md).
+CDJCompanion shows conversion progress and offers cancellation during preparation. CDJ STATUS identifies the converted output once loaded. No separate audio software is required. [Local USB and conversion limits](local-usb.md).
 
-## Local USB panel
+## Check a connected drive
 
-Open **Local USB** in MENU to check attached libraries, connected players and any loading messages directly in the panel. Select the library itself in BROWSE.
+Open **MENU → USB / CDJ status** to check attached libraries, connected players and any loading messages directly in the panel. Select the library itself in BROWSE.
 
 ## Preference storage
 
@@ -62,7 +66,7 @@ Display choices and filter presets are saved separately on each device or browse
 
 ## CDJ configuration profiles
 
-Use MENU → CDJ configurations to import saved My Settings, edit profiles, push to stopped CDJ-2000nexus players and configure automatic connection rules. Profiles and rules are saved on the OLC host. [Configuration manager guide](cdj-configurations.md).
+Use MENU → CDJ configurations to import saved My Settings, edit profiles, push to stopped CDJ-2000nexus players and configure automatic connection rules. Profiles and rules are saved on the CDJCompanion host. [Configuration manager guide](cdj-configurations.md).
 
 ## Automatic load diagnostics
 
@@ -86,3 +90,7 @@ works independently of the optional one-minute browser Bug report. It does not
 capture browser network failures, packet payloads or CDJ errors that the player
 does not expose through its status, and it cannot establish that a UDP reply
 reached a player. It sends no retries and does not reconnect or restart players.
+
+## USB tracking
+
+On Mac and Raspberry Pi, USB tracking automatically follows the play position and loop boundaries of connected CDJ-2000nexus players running firmware 1.30 or 1.44, whether or not they are master. Connect each player to the host via USB and Pro DJ Link. The USB tracking panel provides pause/resume and cable setup; each active deck shows its achieved position rate. Mac USB tracking is awaiting device-level validation. See [USB tracking](usb-position.md).

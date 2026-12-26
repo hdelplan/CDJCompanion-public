@@ -1109,7 +1109,7 @@ SOFTWARE.
 
 
 ========================================================================
-dompurify 3.4.16
+dompurify 3.5.1
 License: (MPL-2.0 OR Apache-2.0)
 Source: git://github.com/cure53/DOMPurify.git
 Files from the installed, lockfile-pinned npm package.

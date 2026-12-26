@@ -5,7 +5,7 @@ import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
-spec = importlib.util.spec_from_file_location('usb', Path(__file__).resolve().parents[2] / 'packaging/olc-usb.py')
+spec = importlib.util.spec_from_file_location('usb', Path(__file__).resolve().parents[2] / 'packaging/cdjc-usb.py')
 usb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(usb)
 
@@ -45,7 +45,7 @@ class UnmountTests(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertEqual(reports[-1][1], 'error')
 
-    def test_busy_usb_restarts_olc_without_claiming_success(self):
+    def test_busy_usb_restarts_cdjc_without_claiming_success(self):
         calls, reports = self.run_unmount([], 1)
         self.assertEqual(calls[-1][2], 'start')
         self.assertEqual(reports[-1][1], 'error')

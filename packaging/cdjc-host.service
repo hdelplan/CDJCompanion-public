@@ -1,14 +1,14 @@
 [Unit]
-Description=OneLibraryCompanion headless LAN service
+Description=CDJCompanion headless LAN service
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-Environment=OLC_UI_ROOT=/usr/lib/onelibrarycompanion/dist
+Environment=OLC_UI_ROOT=/usr/lib/cdjcompanion/dist
 Environment=OLC_BIND=0.0.0.0:8787
 Environment=OLC_HOST_CONTROLS=systemd-user
-ExecStart=/usr/lib/onelibrarycompanion/olc-host
+ExecStart=/usr/lib/cdjcompanion/cdjc-host
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=5

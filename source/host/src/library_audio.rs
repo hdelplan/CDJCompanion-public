@@ -50,7 +50,7 @@ fn browser_copy(source: &Path) -> Result<Arc<BrowserCopy>, String> {
         source: source.to_owned(),
         len: metadata.len(),
         modified,
-        path: std::env::temp_dir().join(format!("olc-browser-{}-{stamp}.wav", std::process::id())),
+        path: std::env::temp_dir().join(format!("cdjc-browser-{}-{stamp}.wav", std::process::id())),
     });
     crate::audio_conversion::convert(
         source,
@@ -277,7 +277,7 @@ mod tests {
     use super::*;
     #[test]
     fn browser_aiff_copy_is_wav_and_reused_without_modifying_source() {
-        let root = std::env::temp_dir().join(format!("olc-browser-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("cdjc-browser-test-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let wave = root.join("input.wav");
         std::fs::write(

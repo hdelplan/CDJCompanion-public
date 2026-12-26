@@ -22,7 +22,7 @@ def main():
     inventory = []
     texts = []
     for package in sorted(packages, key=lambda p: (p['name'], p['version'])):
-        if package['name'].startswith('pioneer-companion-'):
+        if package['name'].startswith('cdj-companion-'):
             continue
         directory = Path(package['manifest_path']).parent
         files = notices(directory)

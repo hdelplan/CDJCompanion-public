@@ -34,6 +34,7 @@ struct ReadProgress {
     max_read_us: u64,
     slow_reads: u64,
     first_reads: Vec<(u32, u32, Option<usize>)>,
+    first_read_times: Vec<u64>,
 }
 
 /// Retain bounded per-player/file read evidence without retaining audio data.
@@ -59,6 +60,11 @@ pub fn record_read(peer: &str, path: &str, offset: u32, requested: u32, returned
     progress.last_offset = offset;
     if progress.first_reads.len() < 16 {
         progress.first_reads.push((offset, requested, returned));
+        // Use the event log's clock so initial block requests can be compared
+        // with load, metadata and connection events without recording audio.
+        progress
+            .first_read_times
+            .push(LOG.lock().unwrap().0.elapsed().as_millis() as u64);
     }
     reads.push_back(progress);
     if reads.len() > 64 {
@@ -91,8 +97,8 @@ pub fn snapshot() -> Vec<(u64, String)> {
     let now = log.0.elapsed().as_millis() as u64;
     drop(log);
     for read in READS.lock().unwrap().iter() {
-        events.push((now, format!("nfs_read_summary peer={} path={} requests={} bytes={} errors={} highest_end={} last_offset={} max_read_us={} slow_reads={} first_reads={:?}",
-            read.peer, read.path, read.requests, read.bytes, read.errors, read.highest_end, read.last_offset, read.max_read_us, read.slow_reads, read.first_reads)));
+        events.push((now, format!("nfs_read_summary peer={} path={} requests={} bytes={} errors={} highest_end={} last_offset={} max_read_us={} slow_reads={} first_reads={:?} first_read_times_ms={:?}",
+            read.peer, read.path, read.requests, read.bytes, read.errors, read.highest_end, read.last_offset, read.max_read_us, read.slow_reads, read.first_reads, read.first_read_times)));
     }
     events
 }
@@ -129,6 +135,13 @@ mod tests {
         assert_eq!(first.highest_end, 40960);
         assert_eq!(first.last_offset, 0);
         assert_eq!(first.first_reads.len(), 16);
+        assert_eq!(first.first_read_times.len(), 16);
+        assert!(
+            first
+                .first_read_times
+                .windows(2)
+                .all(|pair| pair[0] <= pair[1])
+        );
         let second = reads.iter().find(|r| r.peer == "test-player-2").unwrap();
         assert_eq!(second.bytes, 44);
         assert_eq!(second.errors, 0);

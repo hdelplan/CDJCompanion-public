@@ -9,8 +9,8 @@ import shutil
 ROOT = Path(__file__).resolve().parent.parent
 FILES = ['Cargo.toml', 'Cargo.lock', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', '.gitignore', 'AGENTS.md']
 TREES = ['source/core', 'source/host', 'source/ui', 'source/desktop', 'vendor/prolink', 'third-party-licenses', 'packaging', '.github']
-SCRIPTS = ['check-node.cjs', 'bootstrap-mac.sh', 'build-linux.sh', 'build-macos.sh', 'build-pi-cross.sh', 'check-app.sh', 'check-distribution.py', 'check-docs.py', 'collect-third-party-notices.py', 'package-linux.py', 'package-mac-networking.sh', 'position_signals.py', 'prepare-distribution.py', 'setup.sh', 'smoke-host.py', 'test_position_signals.py', 'test-mac-networking.py', 'tests/test_usb_unmount.py', 'tests/test_publication.py', 'trace-bar-position.py']
-DOCS = ['distribution.md', 'release-notes.md', 'architecture.md', 'configuration.md', 'set-history.md', 'development.md', 'hardware-testing.md', 'compatibility.md', 'local-usb.md', 'screenshots.md', 'cdj-configurations.md']
+SCRIPTS = ['check-node.cjs', 'bootstrap-mac.sh', 'build-linux.sh', 'build-macos.sh', 'build-pi-cross.sh', 'check-app.sh', 'check-distribution.py', 'check-docs.py', 'check-source-manifest.py', 'collect-third-party-notices.py', 'package-linux.py', 'package-mac-networking.sh', 'position_signals.py', 'prepare-distribution.py', 'setup.sh', 'smoke-host.py', 'test_position_signals.py', 'test-mac-networking.py', 'tests/test_usb_unmount.py', 'tests/test_publication.py', 'trace-bar-position.py']
+DOCS = ['distribution.md', 'release-notes.md', 'architecture.md', 'configuration.md', 'set-history.md', 'development.md', 'hardware-testing.md', 'compatibility.md', 'local-usb.md', 'screenshots.md', 'cdj-configurations.md', 'usb-position.md']
 PUBLIC_AGENTS = '''# Project requirements
 
 - Keep UI and feature improvements shared across Mac and Raspberry Pi. Implement shared behavior in source/ui and source/host.
@@ -18,8 +18,8 @@ PUBLIC_AGENTS = '''# Project requirements
 - Consult the user before material changes to CDJ-facing source identity, metadata selection or serving behavior.
 - Keep distribution documentation focused on supported Mac and Raspberry Pi functionality and current behavior. Document only implemented features and known limitations; exclude future plans, proposed features and roadmaps.
 '''
-EXCLUDED = {'.git', 'target', 'builds', 'dist', 'node_modules', 'DerivedData', 'xcuserdata', 'com.apple.DeveloperTools', '__pycache__', '.DS_Store', '.local', '.venv', '.pytest_cache'}
-BANNED = {'.p12', '.mobileprovision', '.cer', '.pem', '.key', '.db', '.pdb', '.wav', '.mp3', '.aiff', '.flac', '.log', '.pyc', '.xcuserstate'}
+EXCLUDED = {'.vite', '.cache', '.turbo', 'coverage', '.git', 'target', 'builds', 'dist', 'node_modules', 'DerivedData', 'xcuserdata', 'com.apple.DeveloperTools', '__pycache__', '.DS_Store', '.local', '.venv', '.pytest_cache'}
+BANNED = {'.tmp', '.bak', '.orig', '.rej', '.m4a', '.sqlite', '.sqlite3', '.p12', '.mobileprovision', '.cer', '.pem', '.key', '.db', '.pdb', '.wav', '.mp3', '.aiff', '.flac', '.log', '.pyc', '.xcuserstate'}
 # Original synthetic regression signals, never user music. Pin their bytes so
 # an unrelated audio file cannot silently enter the source distribution.
 FIXTURES = {

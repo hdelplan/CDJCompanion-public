@@ -1,5 +1,5 @@
 //! Isolated CDJ-2000NXS settings feasibility worker. JSON-lines on stdin/stdout.
-//! Run through scripts/cdj-settings-test.py so OLC is restored and pcap is saved.
+//! Run through scripts/cdj-settings-test.py so CDJCompanion is restored and pcap is saved.
 use prolink::serve::{MediaSet, Medium, ServedSlot, Vfs};
 use prolink::serve::{
     dbserver::{DbServer, DbServerConfig},
@@ -139,13 +139,13 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() == 2 && args[0] == "--check-command" {
         // Deployment verification: encode from the real export, without opening
-        // sockets, announcing a source, stopping OLC, or sending to a player.
+        // sockets, announcing a source, stopping CDJCompanion, or sending to a player.
         let file = SettingsFile::parse(&std::fs::read(
             Path::new(&args[1]).join(Medium::SETTINGS_PATH),
         )?)?;
         let settings = profile(file.wire_settings(), 1)?;
         let raw = PushMethod::LoadCommand.encode(
-            DeviceName::new("OLC SETTINGS TEST"),
+            DeviceName::new("CDJCompanion SETTINGS TEST"),
             DeviceNumber::new(4).unwrap(),
             DeviceNumber::ONE,
             &settings,
@@ -187,7 +187,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     .await?;
     let discovery = Discovery::start(interface.clone()).await?;
     tokio::time::sleep(Duration::from_secs(4)).await;
-    let name = DeviceName::new("OLC SETTINGS TEST");
+    let name = DeviceName::new("CDJCompanion SETTINGS TEST");
     let media = Arc::new(MediaSet::new([source.clone()]));
     // Claim a free 1–4 slot using the existing conflict-aware claim chain.
     // Custom status receiver below records source addresses and every settings exchange.
@@ -221,7 +221,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     event(
-        json!({"event":"ready","workerVersion":2,"sourceNumber":cdj.number().get(),"sourceIp":interface.ip,"sourceName":"OLC SETTINGS TEST",
+        json!({"event":"ready","workerVersion":2,"sourceNumber":cdj.number().get(),"sourceIp":interface.ip,"sourceName":"CDJCompanion SETTINGS TEST",
         "originalBrightness":original[1]-0x80,"checksumMatches":file.checksum_matches(),"tracks":source.library().tracks.len(),"durationSeconds":900}),
     );
     let mut peers: HashMap<Ipv4Addr, Peer> = HashMap::new();
@@ -254,7 +254,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
                     let peer = peers.get(&ip).filter(|p|eligible(p) && p.number==device.number).ok_or("Player must have fresh stopped status")?;
                     match action {
                         "baseline" => {
-                            let (at, bytes) = replies.get(&ip).filter(|(at,_)|at.elapsed()<Duration::from_secs(90)).ok_or("First load My Settings from OLC SETTINGS TEST on this CDJ")?;
+                            let (at, bytes) = replies.get(&ip).filter(|(at,_)|at.elapsed()<Duration::from_secs(90)).ok_or("First load My Settings from CDJCompanion SETTINGS TEST on this CDJ")?;
                             let _ = at;
                             if bytes != &selected { return Err("Profile changed since manual load; repeat baseline".into()); }
                             baselines.insert(ip,device.mac);
@@ -334,7 +334,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     Ok(status::Packet::MediaQuery(q)) if q.target==cdj.number() && q.slot==Slot::USB && q.requester==device.number => {
                         let reply=status::MediaResponse::builder().name(name).device_number(cdj.number()).slot(Slot::USB)
-                            .volume_name("OLC SETTINGS TEST").counts(source.library().tracks.len() as u32,source.library().playlists.len() as u32).has_settings(true).build();
+                            .volume_name("CDJCompanion SETTINGS TEST").counts(source.library().tracks.len() as u32,source.library().playlists.len() as u32).has_settings(true).build();
                         socket.send_to(reply.as_bytes(),(ip,50002)).await?;
                         packet("tx",ip,reply.as_bytes(),"media-response");
                     }
@@ -365,7 +365,7 @@ mod tests {
     use super::*;
     #[test]
     fn explicit_method_selects_distinct_wire_formats() {
-        let name = DeviceName::new("OLC SETTINGS TEST");
+        let name = DeviceName::new("CDJCompanion SETTINGS TEST");
         let sender = DeviceNumber::new(4).unwrap();
         let target = DeviceNumber::ONE;
         let settings = vec![0x85; 32];
@@ -391,7 +391,11 @@ mod tests {
     }
     #[test]
     fn source_advertises_media_without_playback_and_advances_counter() {
-        let s = source_status(DeviceName::new("OLC SETTINGS TEST"), DeviceNumber::ONE, 42);
+        let s = source_status(
+            DeviceName::new("CDJCompanion SETTINGS TEST"),
+            DeviceNumber::ONE,
+            42,
+        );
         assert_eq!(s.packet_counter(), Some(42));
         assert_eq!(s.usb_state(), status::MediaState::LOADED);
         assert_eq!(s.sd_state(), status::MediaState::EMPTY);

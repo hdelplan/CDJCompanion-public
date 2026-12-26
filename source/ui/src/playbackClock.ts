@@ -1,10 +1,12 @@
 export type Motion = {
+  source?: string;
   direct?: boolean;
   cued?: boolean;
   observedAt?: number;
   observationId?: string;
   quality?: "beat" | "fine" | "held" | "coarse" | "unavailable";
   smoothMs?: number;
+  maxAgeMs?: number;
   loop?: { start: number; end: number };
   beatNumber?: number;
   // Position is a whole-beat anchor, with no measured sub-beat phase.
@@ -24,7 +26,10 @@ export class PlaybackClock {
   private position = 0;
   private frameAt = 0;
   private direction = 0;
+  private projectDisplayTime = false;
+  private displayEpochAt = 0;
   private beatCorrection = 0;
+  private handoffUntil = 0;
   private coarseCalibrated = false;
   private phaseOffset = 0;
   private phaseTarget = 0;
@@ -78,7 +83,10 @@ export class PlaybackClock {
         next.position +
         (Math.max(
           0,
-          Math.min(1000, effectiveAt - (next.observedAt ?? next.receivedAt)),
+          Math.min(
+            next.maxAgeMs ?? 1000,
+            effectiveAt - (next.observedAt ?? next.receivedAt),
+          ),
         ) /
           1000) *
           next.rate;
@@ -93,12 +101,12 @@ export class PlaybackClock {
               loopLength) -
             loopLength / 2
           : measured - current;
-      const steadyBeat =
-        next.quality === "beat" &&
-        this.sample?.quality === "beat" &&
-        this.sample.key === next.key &&
+      const continuous =
+        this.sample?.key === next.key &&
         this.sample.playing &&
         !this.sample.direct &&
+        !next.cued &&
+        !this.sample.cued &&
         this.sample.rate === next.rate &&
         next.rate > 0 &&
         sameLoop &&
@@ -109,8 +117,34 @@ export class PlaybackClock {
           this.sample.beatNumber !== undefined &&
           next.beatNumber < this.sample.beatNumber &&
           !next.loop
-        ) &&
-        Math.abs(error) <= 0.2;
+        );
+      const sourceHandoff =
+        continuous &&
+        !next.loop &&
+        !!next.source &&
+        !!this.sample?.source &&
+        (next.source === "usb-bp") !== (this.sample.source === "usb-bp") &&
+        (next.quality === "fine" || next.quality === "beat") &&
+        (this.sample.quality === "fine" || this.sample.quality === "beat") &&
+        Math.abs(error) <= 0.35;
+      if (!continuous) this.handoffUntil = 0;
+      // USB and Link can disagree by a fraction of a beat. Carry the running
+      // clock across that change and settle at the existing bounded rate.
+      // The wider handoff allowance expires; it cannot hide a large seek.
+      if (sourceHandoff) this.handoffUntil = effectiveAt + 2000;
+      const steadyBeat =
+        continuous &&
+        ((next.quality === "beat" && this.sample?.quality === "beat") ||
+          (next.quality === "fine" &&
+            this.sample?.quality === "fine" &&
+            !!next.source &&
+            !!this.sample.source &&
+            (!next.loop ||
+              (next.source === "usb-bp" && this.sample.source === "usb-bp"))) ||
+          sourceHandoff) &&
+        Math.abs(error) <= (effectiveAt < this.handoffUntil ? 0.35 : 0.2);
+      this.projectDisplayTime = steadyBeat;
+      if (!steadyBeat) this.displayEpochAt = effectiveAt;
       this.beatCorrection = steadyBeat ? error : 0;
       this.position = steadyBeat ? current : measured;
       this.sample = next;
@@ -122,6 +156,8 @@ export class PlaybackClock {
       this.glide = null;
       return;
     }
+    this.projectDisplayTime = false;
+    this.handoffUntil = 0;
     this.beatCorrection = 0;
     const sameTrack = this.sample?.key === next.key;
     const sameBeat =
@@ -174,6 +210,8 @@ export class PlaybackClock {
     const glide =
       !reversal &&
       next.direct &&
+      !next.cued &&
+      !this.sample?.cued &&
       (next.smoothMs ?? 0) > 0 &&
       this.sample?.direct &&
       next.key === this.sample.key &&
@@ -208,6 +246,24 @@ export class PlaybackClock {
         (next.loop ? next.loop.end - next.loop.start : 0.75);
     if (discontinuity) {
       this.coarseCalibrated = false;
+      this.phaseOffset = this.phaseTarget = 0;
+      this.phaseEvidence = [];
+    }
+    if (
+      !discontinuity &&
+      this.sample?.source === "usb-bp" &&
+      this.sample.quality === "fine" &&
+      this.sample.playing &&
+      !this.sample.direct &&
+      !this.sample.loop &&
+      !next.loop &&
+      next.rate > 0 &&
+      effectiveAt - (this.sample.observedAt ?? this.sample.receivedAt) < 1000
+    ) {
+      // A fresh USB clock already supplies sub-beat phase. On coarse Link
+      // fallback, refine it gradually instead of calibrating again with a jump
+      // at the first network beat boundary.
+      this.coarseCalibrated = true;
       this.phaseOffset = this.phaseTarget = 0;
       this.phaseEvidence = [];
     }
@@ -247,12 +303,49 @@ export class PlaybackClock {
     )
       this.position = next.position;
     if (initialPhase !== null) this.position = initialPhase;
+    this.projectDisplayTime =
+      !discontinuity &&
+      initialPhase === null &&
+      this.sample?.playing === true &&
+      !this.sample.direct &&
+      !this.sample.cued &&
+      !next.cued &&
+      next.rate > 0 &&
+      this.sample.loop?.start === next.loop?.start &&
+      this.sample.loop?.end === next.loop?.end &&
+      effectiveAt - (this.sample.observedAt ?? this.sample.receivedAt) < 1000;
+    if (!this.projectDisplayTime) this.displayEpochAt = effectiveAt;
     this.sample = next;
     this.frameAt = effectiveAt;
   }
   read(now: number) {
     const s = this.sample;
     if (!s) return this.position;
+    // RAF timestamps describe the display instant, which can precede an
+    // observation already processed by a delayed callback. Sample that instant
+    // without rewinding the newer transport state. Discontinuities opt out.
+    if (
+      this.projectDisplayTime &&
+      s.playing &&
+      !s.direct &&
+      now >= this.displayEpochAt &&
+      now < this.frameAt &&
+      this.frameAt - now <= 100
+    ) {
+      let position = this.position - ((this.frameAt - now) / 1000) * s.rate;
+      if (
+        s.loop &&
+        s.loop.end > s.loop.start &&
+        this.position >= s.loop.start &&
+        this.position < s.loop.end
+      ) {
+        const length = s.loop.end - s.loop.start;
+        position =
+          s.loop.start +
+          ((((position - s.loop.start) % length) + length) % length);
+      }
+      return Math.max(0, position);
+    }
     if (s.direct && this.glide) {
       const t = Math.max(
         0,
@@ -263,7 +356,10 @@ export class PlaybackClock {
       this.frameAt = now;
       return this.position;
     }
-    const until = Math.min(now, (s.observedAt ?? s.receivedAt) + 1000);
+    const until = Math.min(
+      now,
+      (s.observedAt ?? s.receivedAt) + (s.maxAgeMs ?? 1000),
+    );
     const dt = Math.max(0, (until - this.frameAt) / 1000);
     if (s.playing && !s.direct && dt > 0) {
       // Preserve forward transport; phase correction is independent of packet
@@ -275,7 +371,7 @@ export class PlaybackClock {
       const correction = Math.max(-0.05 * dt, Math.min(0.05 * dt, remaining));
       this.phaseOffset += correction;
       const beatCorrection =
-        s.quality === "beat"
+        s.quality === "beat" || s.quality === "fine"
           ? Math.max(-0.1 * dt, Math.min(0.1 * dt, this.beatCorrection))
           : 0;
       this.beatCorrection -= beatCorrection;

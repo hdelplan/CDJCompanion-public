@@ -179,7 +179,7 @@ export function CdjConfigurations() {
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${draft.name.replace(/[^a-z0-9_-]+/gi, "-")}.olc-cdj.json`;
+    a.download = `${draft.name.replace(/[^a-z0-9_-]+/gi, "-")}.cdjc-cdj.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -187,8 +187,8 @@ export function CdjConfigurations() {
     <section className="settings-panel cdj-configurations">
       <h2>CDJ configurations</h2>
       <p>
-        Save My Settings profiles on this OLC host, edit them, and push them to
-        connected CDJ-2000NXS players.
+        Save My Settings profiles on this CDJCompanion host, edit them, and push
+        them to connected CDJ-2000NXS players.
       </p>
       <div className="cdj-configuration-management">
         {error && (
@@ -280,8 +280,8 @@ export function CdjConfigurations() {
                   </button>
                 ))}
                 <p>
-                  Profiles belong to the OLC host. Export a profile to transfer
-                  it to another host.
+                  Profiles belong to the CDJCompanion host. Export a profile to
+                  transfer it to another host.
                 </p>
               </aside>
               <div className="cdj-config-editor">
@@ -363,7 +363,9 @@ export function CdjConfigurations() {
                           void run(async () => {
                             await mutate({ action: "update", ...draft });
                             setDirty(false);
-                            setNotice("Profile saved on the OLC host.");
+                            setNotice(
+                              "Profile saved on the CDJCompanion host.",
+                            );
                           })
                         }
                       >
@@ -435,7 +437,9 @@ export function CdjConfigurations() {
             <div className="cdj-config-connections">
               <h3>Connected players</h3>
               {state.players.length === 0 && (
-                <p>Connect a player in OLC to import or push settings.</p>
+                <p>
+                  Connect a player in CDJCompanion to import or push settings.
+                </p>
               )}
               {state.players.map((p) => (
                 <div
@@ -637,11 +641,11 @@ export function CdjConfigurations() {
                     </div>
                   ))}
                 <p>
-                  Applies once per connection, including when OLC starts. The
-                  player must have fresh stopped status; playing players are
-                  skipped. A disconnect must last at least 10 seconds to count
-                  as a new connection. Saving these rules does not push to
-                  players already connected.
+                  Applies once per connection, including when CDJCompanion
+                  starts. The player must have fresh stopped status; playing
+                  players are skipped. A disconnect must last at least 10
+                  seconds to count as a new connection. Saving these rules does
+                  not push to players already connected.
                 </p>
                 <button
                   disabled={busy || !autoDirty || !!state.error}

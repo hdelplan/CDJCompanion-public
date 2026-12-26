@@ -332,7 +332,7 @@ pub fn sources(shared: &Shared) -> Value {
     json!({"sources":state.sources.iter().map(|(id,s)| {
         let local = id.starts_with("local-usb:") && matches!(s.location, Location::Local(_));
         let load_unavailable = if local && !crate::mac_networking::available() {
-            Some("Local USB support needs installation. In the Mac application menu, choose Local USB Support and approve the installer, then quit and reopen OLC.")
+            Some("Local USB support needs installation. In the Mac application menu, choose Local USB Support and approve the installer, then quit and reopen CDJCompanion.")
         } else {
             None
         };

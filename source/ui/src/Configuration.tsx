@@ -1,3 +1,4 @@
+import { ExitCdjCompanion } from "./ExitCdjCompanion";
 import { resolutions, parseResolution } from "./display";
 import { BugReport } from "./BugReport";
 import { useRef, useState } from "react";
@@ -40,7 +41,7 @@ export function Configuration({
   selectLive,
 }: Props) {
   const workspace = useRef<HTMLDivElement>(null);
-  const [section, setSection] = useState("usb");
+  const [section, setSection] = useState("host");
   const [bugAvailable, setBugAvailable] = useState(false);
   const sections = [
     {
@@ -125,30 +126,32 @@ export function Configuration({
               Side by side applies to extra-wide screens such as 1920 × 720.
             </p>
           </div>
-          <div className="studio-settings-group">
-            <h3>Waveform comparison</h3>
-            <label>
-              Waveform comparison
-              <select
-                aria-label="Waveform comparison"
-                value={settings.phaseDisplay}
-                onChange={(e) =>
-                  change(
-                    "phaseDisplay",
-                    e.target.value === "waveform" ? "waveform" : "phase",
-                  )
-                }
-              >
-                <option value="phase">Beat phase</option>
-                <option value="waveform">Reference waveform</option>
-              </select>
-            </label>
-            <ComparisonPreview mode={settings.phaseDisplay} />
-            <p>
-              Tap the comparison header above either main waveform to switch
-              modes.
-            </p>
-          </div>
+          {settings.wideLayout === "side-by-side" && (
+            <div className="studio-settings-group">
+              <h3>Waveform comparison</h3>
+              <label>
+                Waveform comparison
+                <select
+                  aria-label="Waveform comparison"
+                  value={settings.phaseDisplay}
+                  onChange={(e) =>
+                    change(
+                      "phaseDisplay",
+                      e.target.value === "waveform" ? "waveform" : "phase",
+                    )
+                  }
+                >
+                  <option value="phase">Beat phase</option>
+                  <option value="waveform">Reference waveform</option>
+                </select>
+              </label>
+              <ComparisonPreview mode={settings.phaseDisplay} />
+              <p>
+                Tap the comparison header above either main waveform to switch
+                modes.
+              </p>
+            </div>
+          )}
           <p>
             Automatic follows the available window or fullscreen size. Presets
             keep their proportions and fit inside the window.
@@ -394,9 +397,12 @@ export function Configuration({
             <h1>{selected.label}</h1>
             <p>{selected.description}</p>
           </div>
-          <button onClick={() => setSettings({ ...defaults })}>
-            Restore defaults
-          </button>
+          <div className="config-heading-actions">
+            <button onClick={() => setSettings({ ...defaults })}>
+              Restore defaults
+            </button>
+            <ExitCdjCompanion />
+          </div>
         </header>
         {sections.map((item) => (
           <div

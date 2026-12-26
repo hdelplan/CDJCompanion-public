@@ -34,12 +34,12 @@ pub(crate) fn validate(headers: &HeaderMap, confirmed: bool) -> Result<(), &'sta
     let host = headers.get("host").and_then(|h| h.to_str().ok());
     if !matches!((origin, host), (Some(origin), Some(host)) if origin == format!("http://{host}") || origin == format!("https://{host}"))
     {
-        return Err("Host controls require a request from this OLC page");
+        return Err("Host controls require a request from this CDJCompanion page");
     }
     Ok(())
 }
 
-/// Fail closed for a loaded OLC USB track unless a fresh status confirms it stopped.
+/// Fail closed for a loaded CDJCompanion USB track unless a fresh status confirms it stopped.
 pub(crate) fn playback_guard(decks: &[Value]) -> Result<(), String> {
     let blocked: Vec<_> = decks
         .iter()
@@ -60,7 +60,7 @@ pub(crate) fn playback_guard(decks: &[Value]) -> Result<(), String> {
         Ok(())
     } else {
         Err(format!(
-            "Stop playback on {} before restarting or shutting down OLC. Players using OLC USB tracks may enter an emergency loop and require the track to be reloaded. Wait for a fresh stopped-player status.",
+            "Stop playback on {} before restarting or shutting down CDJCompanion. Players using CDJCompanion USB tracks may enter an emergency loop and require the track to be reloaded. Wait for a fresh stopped-player status.",
             blocked.join(", ")
         ))
     }
@@ -99,16 +99,16 @@ pub async fn control(
         match request.action {
             Action::Restart => {
                 command.args([
-                    "--unit=olc-request-restart",
+                    "--unit=cdjc-request-restart",
                     "/usr/bin/systemctl",
                     "--user",
                     "restart",
-                    "olc-host.service",
+                    "cdjc-host.service",
                 ]);
             }
             Action::Shutdown => {
                 command.args([
-                    "--unit=olc-request-shutdown",
+                    "--unit=cdjc-request-shutdown",
                     "/usr/bin/sudo",
                     "-n",
                     "/usr/bin/systemctl",
@@ -136,8 +136,8 @@ mod tests {
     #[test]
     fn rejects_unconfirmed_and_cross_origin_actions() {
         let mut headers = HeaderMap::new();
-        headers.insert("host", "olc.local:8787".parse().unwrap());
-        headers.insert("origin", "http://olc.local:8787".parse().unwrap());
+        headers.insert("host", "cdjc.local:8787".parse().unwrap());
+        headers.insert("origin", "http://cdjc.local:8787".parse().unwrap());
         assert!(validate(&headers, true).is_ok());
         assert!(validate(&headers, false).is_err());
         headers.insert("origin", "http://other.local".parse().unwrap());
@@ -166,7 +166,7 @@ mod tests {
 mod playback_tests {
     use super::*;
     #[test]
-    fn playing_and_stale_olc_usb_tracks_block_but_other_sources_do_not() {
+    fn playing_and_stale_cdjc_usb_tracks_block_but_other_sources_do_not() {
         let mut d = json!({"number":1,"sourcePlayer":4,"sourceSlot":"usb","trackId":1,"connection":"connected","statusAgeMs":20.,"playing":true,"playState":"playing"});
         assert!(playback_guard(&[d.clone()]).is_err());
         d["playing"] = json!(false);

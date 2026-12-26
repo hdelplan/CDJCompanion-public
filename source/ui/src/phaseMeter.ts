@@ -25,10 +25,10 @@ export function comparisonReady(deck: Deck, now: number): boolean {
   const motion = deck.motion;
   return (
     !!motion &&
-    motion.playing &&
-    !motion.direct &&
     deck.live?.connection === "connected" &&
     now - (motion.observedAt ?? motion.receivedAt) <= 1000 &&
-    (motion.quality === "beat" || motion.quality === "fine")
+    (motion.quality === "fine" ||
+      (motion.quality === "beat" && motion.playing && !motion.direct) ||
+      (motion.quality === "held" && !motion.playing))
   );
 }

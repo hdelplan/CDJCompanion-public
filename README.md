@@ -1,83 +1,60 @@
-# OneLibraryCompanion (OLC)
+# CDJCompanion 0.6.0
 
-Browse your rekordbox libraries, follow two CDJs and keep a record of your sets.
-OLC runs on a Mac or Raspberry Pi and shares its interface with browsers on the
-same network. Playback, cueing and mixing stay on your CDJs. The upcoming 0.6.0 release adds more precise USB tracking and a **Beat Jump** status panel. A fresh install leaves the SEARCH buttons working as usual.
+[**Download for Mac and Raspberry Pi**](https://github.com/hdelplan/CDJCompanion-public/releases/tag/v0.6.0) · [Installation guide](docs/distribution.md)
 
-[Download OLC 0.5.0](https://github.com/hdelplan/OneLibraryCompanion/releases/tag/v0.5.0) ·
-[Installation](docs/distribution.md) · [Using OLC](docs/screenshots.md) ·
-[0.5.0 release notes](docs/release-notes.md)
+**See both CDJs on one screen.** Follow the mix with more precise USB tracking on the original CDJ-2000nexus, browse your rekordbox playlists and save your tracklist as you play.
 
-## Next release · OLC 0.6.0
+CDJCompanion is the new name for OneLibraryCompanion. It runs on a Mac or Raspberry Pi. You still cue, jog and play on the CDJs.
 
-[See the 0.6.0 feature guide and screenshots](https://github.com/hdelplan/OneLibraryCompanion/tree/preview-0.6.0). The original CDJ-2000nexus can follow jog adjustments and loops over a USB cable on firmware 1.30 and 1.44.
+[0.6.0 release notes](docs/release-notes.md) · [Set up your booth](docs/distribution.md) · [Tour every screen](docs/screenshots.md) · [Check your gear](docs/compatibility.md)
 
-**The current 0.5.0 download supports USB music libraries.** It uses Pro DJ Link to follow the playhead. USB position tracking requires 0.6.0. The standard Mac and Pi packages cannot enable Beat Jump.
+![Two stacked waveforms with beat grids, hot cues and an overview of each track](docs/screenshots/cdj-status.png)
 
-## Included in 0.5.0
+## Follow the jog wheel on either deck
 
-- **Follow the mix:** live three-band waveforms, track overviews, BPM, pitch,
-  key, master/sync status, exported beats, phrases, cues and loops.
-- **Find your next track:** browse USB libraries and playlists; search, sort,
-  combine metadata and My Tag filters, and save filter presets. Harmonic key
-  highlighting and played-track marks help with selection.
-- **Preview tracks:** listen through the browser or desktop window before
-  loading a player, with artwork, waveforms and seeking.
-- **Load either deck:** send a track to a stopped CDJ from a player-mounted USB
-  or a OneLibrary USB attached to the Mac/Pi. Both decks can use the same local
-  library. Compatible originals remain unchanged; built-in transcoding prepares
-  eligible unsupported audio as WAV or AIFF.
-- **Record and reuse sets:** capture tracklists automatically, edit saved sets,
-  import supported rekordbox histories, browse past sets as playlists, and export
-  text, CSV or PDF.
-- **Manage CDJ settings:** import saved My Settings, edit reusable profiles,
-  push them to stopped CDJ-2000nexus players, and optionally apply profiles on
-  connection.
-- **Adjust the display:** automatic sizing, resolution presets, stacked or
-  extra-wide side-by-side decks, beat-phase/reference-waveform comparisons,
-  configurable filters and track-list sizes.
+**New in 0.6.0** · Smoother scrolling makes it easier to follow both waveforms. On the original **CDJ-2000nexus**, connect each deck to the computer by USB as well as Pro DJ Link for more precise tracking. The waveform follows small jog adjustments and loops even when the other deck is tempo master.
 
-![CDJ status](docs/screenshots/cdj-status.png?v=2)
+USB tracking supports firmware **1.30 and 1.44**. It has been tested on Raspberry Pi and still needs physical player testing on Mac. [Set up USB tracking](docs/usb-position.md).
 
-![Browse](docs/screenshots/browse.png)
+## See the next change coming
 
-![Set history](docs/screenshots/set-history.png)
+Watch the outgoing track approach a breakdown while you cue the next intro. The full track overviews show where the energy changes. Zoom in on the scrolling waveforms to compare beats, or tap the time on either deck to see how long you have left.
 
-*Screenshots illustrate active sessions; connection and playback states are illustrative.*
+Using a wide display above the mixer? Put the decks side by side and switch between a beat phase meter and a small waveform from the other deck.
 
-## Get started
+![Side-by-side decks with a reference waveform from the opposite player above each main waveform](docs/screenshots/reference.png)
 
-Use **macOS 13+** on Apple Silicon or Intel, or a **Raspberry Pi 4/5 with
-64-bit Raspberry Pi OS Bookworm or later**.
+## Find the next tune without losing your place
 
-1. Install OLC and connect the host and CDJs to the same local network.
-2. Select the CDJ network connection in MENU. Use physical player numbers 1 and 2;
-   leave number 4 free for OLC when serving a local USB.
-3. Select a library in BROWSE. Stop the destination player, then press **CDJ1** or
-   **CDJ2** to load a track. Mac local USB serving requires the included
-   **Local USB Support** installation.
-4. Keep OLC running and the music USB attached during playback. For a remote
-   screen, open the network address shown in MENU.
+Open **BROWSE** and narrow a playlist by BPM, key, genre or My Tags. Green titles show what’s playing and what you’ve already played. Hold a title to listen on the device running your browser. When you switch back from **CDJ STATUS**, your place in the list is saved.
 
-A Pi can start without a monitor or desktop login. Follow the
-[headless setup](docs/distribution.md#raspberry-pi-headless).
+![Browse with playlists, filters, track keys, tempos and buttons for loading each deck](docs/screenshots/browse.png)
 
-## Guides and limits
+## Play from one USB drive on both decks
 
-[Display and filters](docs/configuration.md) ·
-[Local USB and transcoding](docs/local-usb.md) ·
-[Set history](docs/set-history.md) ·
-[CDJ configuration profiles](docs/cdj-configurations.md)
+Leave your rekordbox USB in a linked CDJ, or plug a OneLibrary drive into the Mac or Pi and [share it with both players](docs/local-usb.md). For older CDJs, CDJCompanion can prepare a WAV or AIFF copy of supported FLAC and ALAC tracks from a drive connected to the computer. Your originals stay on the drive unchanged. You can share music without connecting USB tracking cables.
 
-One local USB library is served per
-connection session. Platform/model coverage and other current limits are listed
-in [compatibility](docs/compatibility.md).
+## Recall your player settings
 
-For contributors: [Build and checks](docs/development.md) ·
-[Architecture](docs/architecture.md) · [Hardware verification](docs/hardware-testing.md).
+Save your preferred jog mode, Auto Cue and tempo range in a [CDJ profile](docs/cdj-configurations.md). Apply it to a stopped CDJ-2000nexus and check the settings on the player before you start.
 
-## License
+## Take your tracklist home
 
-OLC is GPL-3.0-only and independent of Pioneer DJ, AlphaTheta and rekordbox.
-See [acknowledgments](THIRD_PARTY_NOTICES.md) and
-[source credits](third-party-licenses/SOURCE-CREDITS.md).
+**SET HISTORY** keeps a list of tracks played on the decks. Split the set at a DJ changeover, remove a soundcheck track and export the running order as text, CSV or PDF. You can also [open a past set as a playlist](docs/set-history.md).
+
+![A saved set with venue, notes, track order and export options](docs/screenshots/set-history.png)
+
+## Set up your booth
+
+1. [Install CDJCompanion](docs/distribution.md) on an Apple Silicon or Intel Mac running macOS 13 or later, or a Raspberry Pi 4 or 5 running 64-bit Raspberry Pi OS Bookworm or later.
+2. Connect the computer and CDJs to the same DJ network. Use player numbers **1** and **2**. Leave **4** free if you share a drive from the computer. On Mac, install **Local USB Support** for that setup.
+3. Open **BROWSE**, choose your USB and select a track. Stop the destination deck, then tap **CDJ1** or **CDJ2**. On extra-wide screens, use **LOAD1** or **LOAD2**. Check the cue on the player before pressing PLAY.
+4. Keep CDJCompanion running and the drive connected. For a second screen, open the address shown in **MENU** on a tablet or laptop on the same trusted network. A [Pi can run without a monitor](docs/distribution.md#raspberry-pi-headless).
+
+[Customize the display and filters](docs/configuration.md) · [Save your CDJ settings](docs/cdj-configurations.md) · [Set up USB tracking](docs/usb-position.md)
+
+## Development and license
+
+[Build and checks](docs/development.md) · [Architecture](docs/architecture.md) · [Hardware verification](docs/hardware-testing.md)
+
+CDJCompanion is licensed under [GPL-3.0-only](LICENSE) and is independent of Pioneer DJ, AlphaTheta and rekordbox. See [acknowledgments](THIRD_PARTY_NOTICES.md) and [source credits](third-party-licenses/SOURCE-CREDITS.md).

@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=OneLibraryCompanion
+Name=CDJCompanion
 Comment=CDJ library and performance companion
-Exec=olc
-Icon=onelibrarycompanion
+Exec=cdjc
+Icon=cdjcompanion
 Terminal=false
 Categories=AudioVideo;Audio;
-StartupWMClass=org.onelibrarycompanion.desktop
+StartupWMClass=org.cdjcompanion.desktop

@@ -115,7 +115,7 @@ pub fn start() -> Result<Value> {
         let report = json!({"version":1,"session":session,"createdAtUnixSeconds":
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs(),
             "applicationVersion":env!("CARGO_PKG_VERSION"),"host":crate::jog_trace::report(),
-            "serving":prolink::serve::diagnostics::snapshot(),"browser":null});
+            "usb":crate::usb_position::report(),"serving":prolink::serve::diagnostics::snapshot(),"browser":null,"browsers":[]});
         let mut saved = SAVED.lock().unwrap();
         *saved = report;
         if let Err((_, error)) = save(&saved) {
@@ -133,7 +133,13 @@ pub async fn browser(Json(body): Json<Value>) -> Result<Json<Value>> {
             "Host report is not ready for this session".into(),
         ));
     }
-    saved["browser"] = body["browser"].clone();
+    if !body["browser"].is_object() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "Browser capture must be an object".into(),
+        ));
+    }
+    merge_browser(&mut saved, body["browser"].clone());
     save(&saved)?;
     saved.as_object_mut().unwrap().remove("saveError");
     Ok(Json(json!({"saved":true,"session":saved["session"]})))
@@ -145,4 +151,59 @@ pub async fn latest() -> Result<Json<Value>> {
         return Err((StatusCode::NOT_FOUND, "No report is ready".into()));
     }
     Ok(Json(saved.clone()))
+}
+
+fn merge_browser(saved: &mut Value, browser: Value) {
+    let id = browser["clientId"].as_str().unwrap_or("legacy").to_owned();
+    let mut browsers = saved["browsers"].as_array().cloned().unwrap_or_default();
+    browsers.retain(|v| v["clientId"].as_str().unwrap_or("legacy") != id);
+    browsers.push(browser);
+    while browsers.len() > 4 {
+        let index = browsers
+            .iter()
+            .position(|v| v["hostLocal"] != true)
+            .unwrap_or(0);
+        browsers.remove(index);
+    }
+    // Keep the actual host kiosk as the legacy primary report, while retaining
+    // manual desktop/iPad captures separately instead of overwriting it.
+    saved["browser"] = browsers
+        .iter()
+        .rev()
+        .find(|b| b["hostLocal"] == true)
+        .or_else(|| browsers.last())
+        .cloned()
+        .unwrap_or(Value::Null);
+    saved["browsers"] = json!(browsers);
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn automatic_host_and_manual_clients_are_retained_independently() {
+        let mut report = json!({});
+        merge_browser(
+            &mut report,
+            json!({"clientId":"pi","hostLocal":true,"frames":[1]}),
+        );
+        merge_browser(
+            &mut report,
+            json!({"clientId":"desktop","hostLocal":false,"frames":[2]}),
+        );
+        assert_eq!(report["browser"]["clientId"], "pi");
+        assert_eq!(report["browsers"].as_array().unwrap().len(), 2);
+        merge_browser(
+            &mut report,
+            json!({"clientId":"desktop","hostLocal":false,"frames":[3]}),
+        );
+        assert_eq!(report["browsers"].as_array().unwrap().len(), 2);
+        for n in 0..8 {
+            merge_browser(
+                &mut report,
+                json!({"clientId":format!("client-{n}"),"hostLocal":false}),
+            );
+        }
+        assert_eq!(report["browsers"].as_array().unwrap().len(), 4);
+        assert_eq!(report["browser"]["clientId"], "pi");
+    }
 }

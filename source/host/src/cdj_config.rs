@@ -385,7 +385,7 @@ impl Store {
                     "",
                     defaults(),
                     vec![],
-                    "OLC defaults · CDJ-2000NXS".into(),
+                    "CDJCompanion defaults · CDJ-2000NXS".into(),
                 )?;
                 return Ok(json!({"id":id,"state":self.snapshot()}));
             }
@@ -502,10 +502,10 @@ impl Store {
             .iter()
             .find(|p| p.id == id)
             .ok_or("Profile not found")?;
-        Ok(json!({"format":"olc-cdj-profile","version":1,"profile":p}))
+        Ok(json!({"format":"cdjc-cdj-profile","version":1,"profile":p}))
     }
     pub fn import_json(&mut self, body: &Value) -> Result<Value, String> {
-        if body["format"] != "olc-cdj-profile" || body["version"] != 1 {
+        if body["format"] != "cdjc-cdj-profile" || body["version"] != 1 {
             return Err("Unsupported profile format".into());
         }
         let p: Profile =
@@ -807,7 +807,7 @@ mod tests {
     fn store() -> Store {
         Store::open(
             std::env::temp_dir()
-                .join(format!("olc-cdj-test-{}", uid()))
+                .join(format!("cdjc-cdj-test-{}", uid()))
                 .join("profiles.json"),
         )
     }

@@ -15,11 +15,13 @@ pub fn encode(
     target: u8,
     settings: &[u8],
 ) -> Result<[u8; 116], &'static str> {
-    // Use an identity already announced by OLC: serving players 1–4, desktop
+    // Use an identity already announced by CDJCompanion: serving players 1–4, desktop
     // observer 7, or Direct-IP observer 15. This command does not require us
     // to claim a new source slot. Target support is currently first-generation NXS.
     if !matches!(sender, 1..=4 | 7 | 15) || !(1..=4).contains(&target) || sender == target {
-        return Err("Use an existing OLC sender identity and a distinct target player 1–4");
+        return Err(
+            "Use an existing CDJCompanion sender identity and a distinct target player 1–4",
+        );
     }
     if settings.len() != 32 || !(0x81..=0x85).contains(&settings[1]) {
         return Err("Expected a 32-byte My Settings profile with valid LCD brightness");

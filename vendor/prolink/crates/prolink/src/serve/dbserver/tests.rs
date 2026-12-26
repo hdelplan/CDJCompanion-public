@@ -431,6 +431,7 @@ fn shared(media: impl IntoIterator<Item = Arc<Medium>>) -> Shared {
         device: BrowsableDeviceNumber::new(2).expect("device 2 is browsable"),
         media: Arc::new(MediaSet::new(media)),
         started: Instant::now(),
+        menu_watches: Mutex::default(),
     }
 }
 
@@ -1788,6 +1789,8 @@ async fn a_client_can_browse_us_over_a_real_socket() {
     .await
     .expect("the server starts");
 
+    let ready = server.watch_menu(Ipv4Addr::LOCALHOST);
+    let other = server.watch_menu(Ipv4Addr::new(127, 0, 0, 2));
     let mut stream = TcpStream::connect(("127.0.0.1", server.port()))
         .await
         .expect("connect");
@@ -1811,6 +1814,7 @@ async fn a_client_can_browse_us_over_a_real_socket() {
     let total = replies[0].number(1).expect("a count");
     assert_eq!(total, 11);
 
+    assert!(!ready.load(Ordering::Relaxed));
     let render = Message::render_of(2, descriptor, 0, 6, total);
     let replies = round_trip(&mut stream, &mut buffer, &render, 8).await;
     assert_eq!(
@@ -1822,6 +1826,9 @@ async fn a_client_can_browse_us_over_a_real_socket() {
         Some(MessageKind::MENU_FOOTER)
     );
 
+    assert!(ready.load(Ordering::Relaxed));
+    assert!(!other.load(Ordering::Relaxed));
+    let next = server.watch_menu(Ipv4Addr::LOCALHOST);
     // A close mid-scroll, which must draw nothing and discard nothing.
     let close = Message::new(2, MessageKind::MENU_CLOSE, []);
     stream.write_all(&close.encode()).await.expect("write");
@@ -1832,6 +1839,10 @@ async fn a_client_can_browse_us_over_a_real_socket() {
         Some(MessageKind::MENU_FOOTER)
     );
 
+    assert!(
+        !next.load(Ordering::Relaxed),
+        "an old socket cannot ready a new registration"
+    );
     let disconnect = Message::disconnect();
     stream.write_all(&disconnect.encode()).await.expect("write");
 }
@@ -1856,10 +1867,10 @@ async fn the_port_query_answers_with_the_port_we_are_serving_on() {
     let mut stream = TcpStream::connect(("127.0.0.1", query_port))
         .await
         .expect("connect");
-    stream
-        .write_all(&dbserver::PORT_QUERY)
-        .await
-        .expect("the fixed nineteen-byte query");
+    for part in dbserver::PORT_QUERY.chunks(2) {
+        stream.write_all(part).await.expect("query fragment");
+        tokio::time::sleep(Duration::from_millis(2)).await;
+    }
     let mut buffer = Vec::new();
     read_exactly(&mut stream, &mut buffer, 2).await;
     assert_eq!(

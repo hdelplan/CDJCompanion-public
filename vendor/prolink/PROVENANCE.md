@@ -29,7 +29,11 @@ Protocol reference: https://djl-analysis.deepsymmetry.org/djl-analysis/vcdj.html
 
 Review an explicit upstream commit when updating this subset, retain notices, and run application checks. Upstream tests requiring omitted fixtures are not part of the application suite.
 
+- On XDJ-1000MK2 with an empty primary pitch field, accept the two alternate pitch fields only when both agree and are in range.
+
 ## Serving behavior
+
+- Read the complete 19-byte port query across TCP fragments with a timeout. Report the first completed menu response to the host for each registered peer so it can defer XDJ loads.
 
 - Keep original USB track IDs, compatible audio paths and metadata references in a single-library serving session.
 - Read hot/memory categories independently from USB analysis, using extended tags per category and basic tags as fallback.

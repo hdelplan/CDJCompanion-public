@@ -627,7 +627,16 @@ impl CdjStatus {
     /// synced this field is not the DJ's fader position at all — the deck slews
     /// it continuously to hold its effective tempo equal to the master's.
     pub fn pitch(&self) -> Option<Pitch> {
-        be_u32_at(&self.raw, Self::OFF_PITCH).map(Pitch)
+        let primary = be_u32_at(&self.raw, Self::OFF_PITCH)?;
+        if primary != 0 || self.name().as_str() != "XDJ-1000MK2" {
+            return Some(Pitch(primary));
+        }
+        // XDJ-1000MK2 1.45 can leave both primary fields zero. Only use
+        // the other pair when they agree and contain a plausible multiplier.
+        // Never substitute a guessed speed for an absent or conflicting one.
+        let speed = be_u32_at(&self.raw, Self::OFF_PITCH_COPIES[1])?;
+        let copy = be_u32_at(&self.raw, Self::OFF_PITCH_COPIES[3])?;
+        (speed == copy && (1..=2 * Pitch::UNITY.0).contains(&speed)).then_some(Pitch(speed))
     }
 
     /// Tempo in centi-BPM, before the pitch fader is applied.
@@ -1869,6 +1878,28 @@ mod tests {
             Some(false),
             "an idle deck is not playing"
         );
+    }
+
+    #[test]
+    fn xdj_pitch_uses_agreeing_copies_only_for_an_empty_primary() {
+        let mut raw = CdjStatus::builder()
+            .name(DeviceName::new("XDJ-1000MK2"))
+            .tempo(Some(12_000), Pitch::UNITY)
+            .build()
+            .into_bytes();
+        let pitch = |bytes: &[u8]| CdjStatus::parse(bytes).expect("valid status").pitch();
+        raw[0x8c..0x90].fill(0);
+        raw[0xc0..0xc4].fill(0);
+        assert_eq!(pitch(&raw), Some(Pitch::UNITY));
+        raw[0x98..0x9c].copy_from_slice(&0x000f_0000u32.to_be_bytes());
+        assert_eq!(pitch(&raw), None);
+        raw[0xc4..0xc8].copy_from_slice(&0x000f_0000u32.to_be_bytes());
+        assert_eq!(pitch(&raw), Some(Pitch(0x000f_0000)));
+        raw[0x8c..0x90].copy_from_slice(&Pitch::UNITY.0.to_be_bytes());
+        assert_eq!(pitch(&raw), Some(Pitch::UNITY));
+        raw[0x8c..0x90].fill(0);
+        raw[0x0b..0x1f].copy_from_slice(&DeviceName::new("CDJ-2000NXS2").0);
+        assert_eq!(pitch(&raw), Some(Pitch(0)));
     }
 
     #[test]

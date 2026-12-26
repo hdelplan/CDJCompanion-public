@@ -197,6 +197,18 @@ test("jog smoothing settles within its window, reverses immediately and never ov
   assert.equal(clock.read(1100), 3);
 });
 
+test("a cue position snaps immediately instead of gliding on arrival", () => {
+  const clock = new PlaybackClock();
+  const paused = { ...sample, playing: false, direct: true, smoothMs: 120 };
+  clock.update(paused);
+  clock.update({ ...paused, cued: true, position: 10.4, receivedAt: 100 });
+  assert.equal(clock.read(100), 10.4);
+  clock.update({ ...paused, cued: true, position: 10.5, receivedAt: 120 });
+  assert.equal(clock.read(120), 10.5);
+  clock.update({ ...paused, position: 10.6, receivedAt: 140 });
+  assert.equal(clock.read(140), 10.6);
+});
+
 test("repeated status with unchanged position does not restart a jog transition", () => {
   const clock = new PlaybackClock();
   clock.update({ ...sample, direct: true, smoothMs: 60 });
@@ -726,5 +738,350 @@ test("measured loop positions smooth timing jitter across packets and wraps", ()
         `packet/wrap timing jump at ${now}: ${step}`,
       );
     previous = shown;
+  }
+});
+
+test("USB forward interpolation expires after 200ms and paused jog follows both directions", () => {
+  const clock = new PlaybackClock();
+  clock.update({ ...sample, quality: "fine", maxAgeMs: 200 });
+  assert.equal(clock.read(500), 10.2);
+  assert.equal(clock.read(2000), 10.2);
+  clock.update({
+    ...sample,
+    quality: "fine",
+    maxAgeMs: 200,
+    direct: true,
+    playing: false,
+    position: 9.75,
+    receivedAt: 2100,
+  });
+  assert.equal(clock.read(2150), 9.75);
+  clock.update({
+    ...sample,
+    quality: "fine",
+    maxAgeMs: 200,
+    direct: true,
+    playing: false,
+    position: 9.85,
+    receivedAt: 2200,
+  });
+  assert.equal(clock.read(3000), 9.85);
+});
+test("USB quantization and delivery jitter do not reset normal forward scrolling", () => {
+  const clock = new PlaybackClock();
+  let previous = 0;
+  const frameSteps: number[] = [];
+  for (let now = 0; now <= 2500; now += 10) {
+    if (now % 20 === 0) {
+      const jitter = now % 100 === 0 ? 0.006 : -0.003;
+      clock.update({
+        ...sample,
+        source: "usb-bp",
+        quality: "fine",
+        maxAgeMs: 200,
+        position: 10 + Math.round((now / 1000 + jitter) * 150) / 150,
+        receivedAt: now,
+        observedAt: now,
+        observationId: `usb:${now}`,
+      });
+    }
+    const shown = clock.read(now);
+    if (now > 30) frameSteps.push(shown - previous);
+    assert.ok(Math.abs(shown - (10 + now / 1000)) < 0.015);
+    previous = shown;
+  }
+  for (const step of frameSteps)
+    assert.ok(step >= 0.0089 && step <= 0.0111, `uneven step ${step}`);
+  clock.update({
+    ...sample,
+    source: "usb-bp",
+    quality: "fine",
+    direct: true,
+    playing: false,
+    position: 3.126666666666667,
+    receivedAt: 2510,
+  });
+  assert.equal(clock.read(2520), 3.126666666666667);
+  clock.update({
+    ...sample,
+    source: "usb-bp",
+    quality: "fine",
+    position: 40,
+    receivedAt: 2530,
+  });
+  assert.equal(clock.read(2530), 40);
+});
+
+test("USB and Link handoffs settle small position differences without frame jumps", () => {
+  for (const quality of ["beat", "fine"] as const) {
+    for (const offset of [-0.32, -0.22, 0.22, 0.32]) {
+      const clock = new PlaybackClock();
+      let previous = 10;
+      for (let now = 0; now <= 4000; now += 10) {
+        const usb = now % 400 < 200;
+        if (now % 20 === 0) {
+          clock.update({
+            ...sample,
+            source: usb ? "usb-bp" : "beat-motion",
+            quality: usb ? "fine" : quality,
+            position: 10 + now / 1000 + (usb ? 0 : offset),
+            receivedAt: now,
+            observedAt: now,
+            observationId: `${usb ? "usb" : "link"}:${now}`,
+            maxAgeMs: usb ? 200 : 1000,
+          });
+        }
+        const position = clock.read(now);
+        if (now > 0)
+          assert.ok(
+            Math.abs(position - previous - 0.01) <= 0.00101,
+            `${quality}/${offset}: handoff jump at ${now}: ${position - previous}`,
+          );
+        assert.ok(Math.abs(position - (10 + now / 1000)) < 0.05);
+        previous = position;
+      }
+    }
+  }
+});
+
+test("a sustained Link offset converges after a USB handoff", () => {
+  const clock = new PlaybackClock();
+  clock.update({ ...sample, source: "usb-bp", quality: "fine" });
+  let previous = 10;
+  for (let now = 20; now <= 5000; now += 20) {
+    clock.update({
+      ...sample,
+      source: "beat-motion",
+      quality: "beat",
+      position: 10 + now / 1000 - 0.32,
+      receivedAt: now,
+      observedAt: now,
+      observationId: `link:${now}`,
+    });
+    const position = clock.read(now);
+    assert.ok(Math.abs(position - previous - 0.02) < 0.00201);
+    previous = position;
+  }
+  assert.ok(Math.abs(previous - 14.68) < 0.01);
+});
+
+test("USB handoff preserves immediate cue, jog, seek, reverse and stale resets", () => {
+  for (const change of [
+    { direct: true, playing: false, cued: true, position: 2 },
+    { direct: true, position: 9.8 },
+    { direct: true, rate: -1, position: 9.8 },
+    { position: 40 },
+    { key: "other", position: 5 },
+    { beatNumber: 10, position: 9.8 },
+  ]) {
+    const clock = new PlaybackClock();
+    clock.update({
+      ...sample,
+      source: "usb-bp",
+      quality: "fine",
+      beatNumber: 21,
+    });
+    clock.read(20);
+    clock.update({
+      ...sample,
+      source: "beat-motion",
+      quality: "beat",
+      receivedAt: 20,
+      observedAt: 20,
+      ...change,
+    });
+    assert.equal(clock.read(20), change.position);
+  }
+  const clock = new PlaybackClock();
+  clock.update({ ...sample, source: "usb-bp", quality: "fine", maxAgeMs: 200 });
+  clock.read(1500);
+  clock.update({
+    ...sample,
+    source: "beat-motion",
+    quality: "beat",
+    receivedAt: 1500,
+    observedAt: 1500,
+    position: 11.4,
+  });
+  assert.equal(clock.read(1500), 11.4);
+});
+
+test("coarse Link fallback retains USB phase through its first beat boundary", () => {
+  const clock = new PlaybackClock();
+  clock.update({
+    ...sample,
+    source: "usb-bp",
+    quality: "fine",
+    position: 10.35,
+    beatNumber: 21,
+  });
+  clock.read(20);
+  clock.update({
+    ...sample,
+    source: "status-beat-estimate",
+    quality: "coarse",
+    beatOnly: true,
+    beatNumber: 21,
+    position: 10,
+    receivedAt: 20,
+    observedAt: 20,
+  });
+  const before = clock.read(100);
+  clock.update({
+    ...sample,
+    source: "status-beat-estimate",
+    quality: "coarse",
+    beatOnly: true,
+    beatNumber: 22,
+    position: 10.5,
+    receivedAt: 100,
+    observedAt: 100,
+  });
+  assert.ok(Math.abs(clock.read(100) - before) < 1e-9);
+});
+
+test("display-time reads stay uniform when perfect packets precede delayed RAF timestamps", () => {
+  for (const source of ["usb-bp", "link-position"]) {
+    const clock = new PlaybackClock();
+    const positions: number[] = [];
+    for (let n = 0; n < 120; n++) {
+      const t = (n * 1000) / 60;
+      if (n % 2 === 0) {
+        const receipt = t + [1, 12, 8][Math.floor(n / 2) % 3];
+        clock.update({
+          ...sample,
+          source,
+          quality: "fine",
+          position: 10 + receipt / 1000,
+          observedAt: receipt,
+          receivedAt: receipt,
+          observationId: String(receipt),
+        });
+      }
+      positions.push(clock.read(t));
+    }
+    for (let n = 4; n < positions.length; n++)
+      assert.ok(Math.abs(positions[n] - positions[n - 1] - 1 / 60) < 1e-9);
+    const at = 2000;
+    const before = clock.read(at);
+    clock.read(at - 10);
+    assert.equal(
+      clock.read(at),
+      before,
+      "past display sampling must not mutate the clock",
+    );
+  }
+});
+
+test("past display sampling preserves explicit transport discontinuities", () => {
+  const motion = (t: number, extra = {}) => ({
+    ...sample,
+    source: "usb-bp",
+    quality: "fine" as const,
+    position: 10 + t / 1000,
+    receivedAt: t,
+    observedAt: t,
+    observationId: String(t),
+    ...extra,
+  });
+  for (const extra of [
+    { position: 30 },
+    { position: 12, playing: false },
+    { position: 12, direct: true },
+    { position: 12, rate: 2 },
+    { position: 12, rate: -1 },
+    { position: 12, key: "new" },
+    { position: 12, cued: true },
+  ]) {
+    const clock = new PlaybackClock();
+    clock.update(motion(0));
+    clock.update(motion(33));
+    clock.read(40);
+    clock.update(motion(66, extra));
+    assert.equal(clock.read(60), clock.read(66), JSON.stringify(extra));
+  }
+  const loop = new PlaybackClock();
+  loop.update(motion(0, { position: 1.98, loop: { start: 1, end: 2 } }));
+  loop.update(motion(33, { position: 1.013, loop: { start: 1, end: 2 } }));
+  assert.ok(
+    Math.abs(loop.read(23) - 1.003) < 1e-9,
+    "past display projection wraps inside loop",
+  );
+});
+
+test("past display sampling stays bounded across USB/Link handoffs and stale data", () => {
+  const clock = new PlaybackClock();
+  const fine = (t: number, source = "usb-bp") => ({
+    ...sample,
+    source,
+    quality: "fine" as const,
+    receivedAt: t,
+    observedAt: t,
+    observationId: String(t),
+    position: 10 + t / 1000,
+    maxAgeMs: 200,
+  });
+  clock.update(fine(0));
+  clock.update(fine(33));
+  clock.update({
+    ...fine(66, "beat-position"),
+    quality: "beat",
+    position: 10.166,
+  });
+  const current = clock.read(66);
+  assert.ok(Math.abs(clock.read(60) - (current - 0.006)) < 1e-9);
+  assert.equal(
+    clock.read(66),
+    current,
+    "older display sample cannot consume pending correction",
+  );
+  clock.update(fine(100));
+  const now = clock.read(100);
+  assert.ok(Math.abs(clock.read(95) - (now - 0.005)) < 1e-9);
+  const expired = clock.read(1000);
+  assert.equal(clock.read(2000), expired, "freshness stop unchanged");
+  assert.equal(
+    clock.read(0),
+    expired,
+    "projection cannot reach arbitrarily old frames",
+  );
+});
+
+test("USB looping and non-looping clocks retain the same phase with staggered, delayed samples", () => {
+  const clocks = [new PlaybackClock(), new PlaybackClock()];
+  const events: { deck: number; at: number; observed: number }[] = [];
+  for (let deck = 0; deck < 2; deck++)
+    for (let observed = deck * 10; observed < 6000; observed += 20) {
+      const delay = [8, 21, 6, 15][Math.floor(observed / 20) % 4];
+      events.push({ deck, at: observed + delay, observed });
+    }
+  events.sort((a, b) => a.at - b.at);
+  let index = 0;
+  for (let frame = 0; frame < 5900; frame += 1000 / 60) {
+    while (index < events.length && events[index].at <= frame) {
+      const e = events[index++];
+      clocks[e.deck].update({
+        ...sample,
+        key: `deck-${e.deck}`,
+        source: "usb-bp",
+        quality: "fine",
+        direct: false,
+        loop: e.deck === 0 ? { start: 10, end: 12 } : undefined,
+        position:
+          10 + (e.deck === 0 ? (e.observed / 1000) % 2 : e.observed / 1000),
+        receivedAt: e.at,
+        observedAt: e.observed,
+        observationId: `${e.deck}:${e.observed}`,
+      });
+    }
+    const a = clocks[0].read(frame),
+      b = clocks[1].read(frame);
+    if (frame > 100) {
+      const distance = Math.abs(a - (10 + ((b - 10) % 2)));
+      assert.ok(
+        Math.min(distance, 2 - distance) < 0.002,
+        `frame ${frame}: ${a} vs ${b}`,
+      );
+    }
   }
 });

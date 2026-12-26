@@ -60,7 +60,7 @@ export function CueDiagnostics({ liveEnabled }: { liveEnabled: boolean }) {
     try {
       setError("");
       const text = JSON.stringify(report, null, 2);
-      const file = new File([text], `olc-native-cues-cdj${number}.json`, {
+      const file = new File([text], `cdjc-native-cues-cdj${number}.json`, {
         type: "application/json",
       });
       const bridge = (
@@ -80,7 +80,7 @@ export function CueDiagnostics({ liveEnabled }: { liveEnabled: boolean }) {
       else if (navigator.canShare?.({ files: [file] }))
         await navigator.share({
           files: [file],
-          title: "OLC native cue diagnostics",
+          title: "CDJCompanion native cue diagnostics",
         });
       else {
         const url = URL.createObjectURL(file);
@@ -99,8 +99,8 @@ export function CueDiagnostics({ liveEnabled }: { liveEnabled: boolean }) {
       <h2>CDJ cue diagnostics</h2>
       <p>
         Plug the USB into the CDJ and load the track directly on that player.
-        Disconnect both OLC connections in MENU, then capture its cue data here.
-        Playback and USB files are not changed.
+        Disconnect both CDJCompanion connections in MENU, then capture its cue
+        data here. Playback and USB files are not changed.
       </p>
       <p>
         Player number 4 must be unused. The capture takes up to 90 seconds. Keep
@@ -137,7 +137,9 @@ export function CueDiagnostics({ liveEnabled }: { liveEnabled: boolean }) {
         Capture native cues
       </button>
       {liveEnabled && (
-        <p>Disconnect OLC’s CDJ connections in MENU before capturing.</p>
+        <p>
+          Disconnect CDJCompanion’s CDJ connections in MENU before capturing.
+        </p>
       )}
       {report?.active && (
         <button disabled={busy} onClick={() => void capture(true)}>

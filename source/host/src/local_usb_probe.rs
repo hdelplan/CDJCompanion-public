@@ -245,7 +245,11 @@ async fn serve(
         tracks: [(1, track)].into(),
         ..Library::default()
     };
-    let medium = Arc::new(Medium::synthetic(ServedSlot::USB, library, "OLC USB TEST"));
+    let medium = Arc::new(Medium::synthetic(
+        ServedSlot::USB,
+        library,
+        "CDJCompanion USB TEST",
+    ));
     let db = DbServer::start(
         DbServerConfig {
             device: browsable,
@@ -289,7 +293,7 @@ async fn serve(
     let mut discovery_buffer = [0u8; 2048];
     update(
         "phase",
-        json!("Serving — on the CDJ select LINK → OLC USB TEST → TRACK"),
+        json!("Serving — on the CDJ select LINK → CDJCompanion USB TEST → TRACK"),
     );
     step(
         "Direct-IP registration uses an experimental synthetic MAC. No load/play commands are sent.",
@@ -333,7 +337,7 @@ async fn serve(
                     }
                     Ok(status::Packet::MediaQuery(query)) if query.target == number && query.slot == Slot::USB => {
                         queries += 1;
-                        let response = status::MediaResponse::builder().name(name).device_number(number).slot(Slot::USB).volume_name("OLC USB TEST").counts(1,0).build();
+                        let response = status::MediaResponse::builder().name(name).device_number(number).slot(Slot::USB).volume_name("CDJCompanion USB TEST").counts(1,0).build();
                         status_socket.send_to(response.as_bytes(),(peer,50002)).await.map_err(|e|e.to_string())?;
                     }
                     Ok(status::Packet::SettingsQuery(query)) => {

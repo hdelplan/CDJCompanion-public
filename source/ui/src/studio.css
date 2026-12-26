@@ -31,7 +31,7 @@
   padding: 0 13px 23px;
 }
 .config-sidebar-heading h1 {
-  font-size: 32px;
+  font-size: calc(32px * var(--text-scale, 1));
   font-weight: 600;
   letter-spacing: -1px;
   margin: 0 0 8px;
@@ -39,7 +39,7 @@
 .config-sidebar-heading p,
 .config-sidebar-note {
   color: #929592;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.6;
   margin: 0;
 }
@@ -57,7 +57,7 @@
   background: transparent;
   padding: 10px 13px;
   color: #b5b8ba;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .config-section-links button:hover {
   background: #202427;
@@ -84,19 +84,19 @@
   margin-bottom: 23px;
 }
 .studio-config .page-heading h1 {
-  font-size: 34px;
+  font-size: calc(34px * var(--text-scale, 1));
   font-weight: 600;
   letter-spacing: -1.2px;
   line-height: 1.2;
   margin: 6px 0 9px;
 }
 .studio-config .page-heading small {
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: #929592;
   letter-spacing: 1.5px;
 }
 .studio-config .page-heading p {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.6;
   color: #929592;
   margin: 0;
@@ -107,7 +107,7 @@
   border-radius: 6px;
   background: #202427;
   padding: 11px 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .config-panel[hidden] {
   display: none;
@@ -120,7 +120,7 @@
   padding: 22px 24px;
 }
 .studio-config .settings-panel > h2 {
-  font-size: 17px;
+  font-size: calc(17px * var(--text-scale, 1));
   font-weight: 600;
   letter-spacing: -0.3px;
   margin-bottom: 20px;
@@ -135,7 +135,7 @@
   min-height: 64px;
   padding: 12px 0;
   border-color: #343b40;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   line-height: 1.5;
 }
 .studio-config .settings-panel > label:first-of-type {
@@ -147,21 +147,21 @@
   border-radius: 5px;
   background-color: #15191c;
   padding: 10px 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .studio-config .settings-panel p {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   line-height: 1.7;
   color: #a1a5a7;
 }
 .studio-config .settings-panel > button {
   border-radius: 5px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .studio-config .settings-saved {
   margin: 17px 0 0;
   padding: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.7;
   color: #929592;
 }
@@ -173,12 +173,12 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   margin-bottom: 10px;
 }
 .studio-comparison-preview figcaption span {
   color: #929592;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
 }
 .studio-comparison-preview svg {
   display: block;
@@ -208,19 +208,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 1.5px;
   color: #929592;
 }
 .studio-collection-heading h2 {
-  font-size: 38px;
+  font-size: calc(38px * var(--text-scale, 1));
   line-height: 1;
   font-weight: 650;
   letter-spacing: -1.7px;
   margin: 15px 0 12px;
 }
 .studio-collection-heading p {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.6;
   color: #929592;
   margin: 0;
@@ -232,7 +232,7 @@
 .library-screen .library-playlists button {
   border-radius: 5px;
   min-height: 38px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   padding: 10px 12px;
 }
 .library-screen .library-sidebar button.chosen {
@@ -244,7 +244,7 @@
   border-color: #343b40;
   color: #b5b8ba;
   background: #202427;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
 }
 .library-screen .library-content {
   padding-left: 12px;
@@ -294,7 +294,7 @@
   border-bottom: 0;
 }
 .set-screen .set-toolbar h1 {
-  font-size: 32px;
+  font-size: calc(32px * var(--text-scale, 1));
   font-weight: 600;
   letter-spacing: -1px;
   margin-top: 7px;
@@ -305,7 +305,7 @@
   border-radius: 5px;
   background: #202427;
   border-color: #343b40;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .set-screen .set-toolbar .set-primary {
   background: #007d96;
@@ -318,11 +318,11 @@
   background: #15191c;
 }
 .set-screen .set-sidebar strong {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .set-screen .set-sidebar button > span {
   color: #929592;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
 }
 .set-screen .set-sidebar .set-swipe-entry {
   background: #15191c;
@@ -363,7 +363,7 @@
 .studio-session-cover > small {
   display: block;
   color: #929592;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 1px;
 }
 .studio-session-cover h2 {
@@ -372,7 +372,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: 36px;
+  font-size: calc(36px * var(--text-scale, 1));
   line-height: 1.02;
   font-weight: 650;
   letter-spacing: -1.4px;
@@ -380,7 +380,7 @@
 }
 .studio-session-cover > span {
   color: #929592;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   letter-spacing: 1.5px;
 }
 .set-screen .set-heading > .library-eyebrow {
@@ -388,7 +388,7 @@
 }
 .set-screen .set-name {
   font-family: inherit;
-  font-size: 21px;
+  font-size: calc(21px * var(--text-scale, 1));
   font-weight: 600;
   letter-spacing: -0.5px;
   background: transparent;
@@ -404,7 +404,7 @@
 }
 .set-screen .set-heading p {
   color: #a1a5a7;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   line-height: 1.7;
 }
 .set-screen .set-count {
@@ -413,7 +413,7 @@
   margin-top: 17px;
 }
 .set-screen .set-count strong {
-  font-size: 28px;
+  font-size: calc(28px * var(--text-scale, 1));
   font-weight: 400;
   color: #a0e4ff;
 }
@@ -440,7 +440,7 @@
   border-color: #343b40;
   border-radius: 4px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 .studio-session-tracks {
   display: flex;
@@ -458,14 +458,14 @@
 .set-screen .set-track-toolbar > span {
   font-weight: 600;
   letter-spacing: -0.3px;
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
   flex: 1;
   min-width: 120px;
 }
 .set-screen .set-track-toolbar small {
   display: block;
   margin: 7px 0 0;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
@@ -501,12 +501,12 @@
   padding-left: 6px;
 }
 .set-screen .set-track-title {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   line-height: 1.6;
 }
 .set-screen .set-table td > small {
   color: #929592;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
 }
 .set-screen .set-table .library-artwork {
   width: 29px;
@@ -514,7 +514,7 @@
 }
 .set-screen .set-table .library-stars {
   letter-spacing: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 .set-screen .set-row-actions button {
   padding: 4px 7px;
@@ -531,12 +531,12 @@
 .set-screen .set-export > span {
   flex-basis: 100%;
   margin: 0 0 4px;
-  font-size: 9px;
+  font-size: calc(9px * var(--text-scale, 1));
   color: #929592;
 }
 .set-screen .set-export select,
 .set-screen .set-export button {
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   padding: 8px;
   min-width: 0;
   border-radius: 4px;
@@ -580,7 +580,7 @@
 }
 .studio-settings-group > h3 {
   margin: 0 0 13px;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 400;
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -594,7 +594,7 @@
   min-height: 60px;
   padding: 12px 0;
   border-bottom: 1px solid #343b40;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   line-height: 1.5;
 }
 .studio-settings-group > label:last-of-type {
@@ -606,4 +606,23 @@
 .set-screen .set-export > button:first-of-type {
   background: #007d96;
   border-color: #007d96;
+}
+
+/* Wider library navigation makes room for larger touch-first labels. */
+.wide-type .library-screen .library-sidebar {
+  font-size: calc(18px * var(--text-scale, 1));
+}
+.wide-type .library-screen .library-sidebar > button,
+.wide-type .library-screen .library-playlists button {
+  font-size: calc(14.4px * var(--text-scale, 1));
+}
+.wide-type .library-screen .library-sidebar > .library-history-toggle,
+.wide-type .library-sidebar .library-section-title {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.wide-type .library-sidebar .studio-collection-heading > small,
+.wide-type .library-sidebar .studio-collection-heading p,
+.wide-type .library-sidebar > small,
+.wide-type .library-sidebar button small {
+  font-size: calc(13px * var(--text-scale, 1));
 }

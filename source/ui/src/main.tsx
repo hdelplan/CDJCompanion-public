@@ -1,3 +1,5 @@
+import { TouchKeyboard } from "./TouchKeyboard";
+import { useKineticScrolling } from "./useKineticScrolling";
 import { displayLayout } from "./display";
 import { currentlyPlayingTrackKeys } from "./libraryLoading";
 import {
@@ -18,13 +20,16 @@ import { activeMixKey } from "./keyCompatibility";
 import { SetHistory } from "./SetHistory";
 import { Configuration } from "./Configuration";
 import { HostSettings } from "./HostSettings";
+import { UsbPosition } from "./UsbPosition";
 const Experiments = __OLC_EXPERIMENTS__
   ? lazy(() => import("./Experiments"))
   : null;
 import { StatusDisplay } from "./StatusDisplay";
 import "./style.css";
 import { useLiveDecks } from "./useLiveDecks";
+import { StartupGate } from "./StartupGate";
 function App() {
+  useKineticScrolling();
   const [libraryToolbar, setLibraryToolbar] = useState<HTMLDivElement | null>(
     null,
   );
@@ -34,7 +39,9 @@ function App() {
   useEffect(() => {
     if (live.enabled) setOfflinePreview(false);
   }, [live.enabled]);
-  const [settings, setSettings] = useState<Settings>(readSettings),
+  const [settings, setSettings] = useState<Settings>(() =>
+      readSettings({ width: innerWidth, height: innerHeight }),
+    ),
     [page, setPage] = useState<
       "status" | "library" | "history" | "config" | "test"
     >(() =>
@@ -140,15 +147,21 @@ function App() {
     viewport.width,
     viewport.height,
   );
+  const localWideTouch =
+    ["localhost", "127.0.0.1"].includes(location.hostname) &&
+    navigator.maxTouchPoints > 0 &&
+    viewport.width / viewport.height >= 2.2 &&
+    viewport.height <= 800;
   return (
     <main style={{ width: width * scale, height: height * scale }}>
       <div
-        className="screen"
+        className={`screen${width / height >= 2.2 ? " wide-type" : ""}${localWideTouch ? " local-wide-touch" : ""}`}
         style={{ width, height, transform: `scale(${scale})` }}
       >
+        <TouchKeyboard enabled={localWideTouch && page === "library"} />
         <nav className={page === "library" ? "browse-nav" : undefined}>
-          <span className="brand" title="OneLibraryCompanion">
-            OneLibraryCompanion
+          <span className="brand" title="CDJCompanion">
+            CDJCompanion
           </span>
           <span className="connection">
             <i className="status-dot" />{" "}
@@ -281,7 +294,12 @@ function App() {
             players={live.decks.flatMap((deck) =>
               deck?.live ? [deck.live] : [],
             )}
-            desktopTools={!__OLC_EXPERIMENTS__ ? <HostSettings /> : null}
+            desktopTools={
+              <>
+                {!__OLC_EXPERIMENTS__ && <HostSettings />}
+                <UsbPosition />
+              </>
+            }
             directPeers={live.directPeers}
             onConnected={(id) => {
               if (id) {
@@ -382,4 +400,8 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <StartupGate>
+    <App />
+  </StartupGate>,
+);

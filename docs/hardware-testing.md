@@ -14,6 +14,17 @@ Build success does not establish hardware coverage; see [compatibility](compatib
 - On Pi, exercise Desktop and headless operation separately, including boot
   without login, mounted USB availability, touch gestures and text entry.
 
+## USB tracking on both platforms
+
+- Connect two players. Record each firmware version, USB status and display
+  source. Compare jog movement and loops with each deck as tempo master.
+- In cable setup, unplug one control cable and reconnect it to the same socket.
+  Check the other deck stays mapped. Repeat with a different socket and verify
+  CDJCompanion asks for identification instead of assuming the same player.
+- Disconnect USB while keeping Pro DJ Link connected. Check the display falls
+  back to network position and resumes USB tracking after identification.
+- Repeat after quitting and reopening CDJCompanion, with and without a USB hub.
+
 ## Browse and playback
 
 - Browse linked USBs and up to three host-attached OneLibrary drives. Check

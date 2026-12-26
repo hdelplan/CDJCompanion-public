@@ -14,8 +14,8 @@ mod platform {
         },
         time::Duration,
     };
-    const SOCKET: &str = "/var/run/org.onelibrarycompanion.networking.sock";
-    const INSTALL: &str = "In the Mac application's OneLibraryCompanion menu, choose Local USB Support, install the package with administrator approval, then quit and reopen OLC.";
+    const SOCKET: &str = "/var/run/org.cdjcompanion.networking.sock";
+    const INSTALL: &str = "In the Mac application's CDJCompanion menu, choose Local USB Support, install the package with administrator approval, then quit and reopen CDJCompanion.";
 
     pub fn available() -> bool {
         std::fs::symlink_metadata(SOCKET).is_ok_and(|m| m.uid() == 0 && m.file_type().is_socket())
@@ -133,8 +133,8 @@ mod platform {
             receive(&stream, 111)
         })();
         result.map_err(|e: io::Error| match e.raw_os_error() {
-            Some(libc::EADDRINUSE) => "UDP port 111 is already in use by another RPC service or OLC session. Close that session or stop the conflicting service before loading local music.".into(),
-            Some(libc::EACCES) => format!("The networking helper does not authorize this OLC build. {INSTALL}"),
+            Some(libc::EADDRINUSE) => "UDP port 111 is already in use by another RPC service or CDJCompanion session. Close that session or stop the conflicting service before loading local music.".into(),
+            Some(libc::EACCES) => format!("The networking helper does not authorize this CDJCompanion build. {INSTALL}"),
             _ => format!("Mac local USB networking is unavailable: {e}. {INSTALL}"),
         })
     }

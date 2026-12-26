@@ -490,7 +490,8 @@ pub fn master_packet() -> [u8; 44] {
     let mut b = [0; 44];
     b[..10].copy_from_slice(b"Qspt1WmJOL");
     b[10] = 0x2a;
-    b[11..27].copy_from_slice(b"OLC\0\0\0\0\0\0\0\0\0\0\0\0\0");
+    let name = b"CDJCompanion";
+    b[11..11 + name.len()].copy_from_slice(name);
     b[31..].copy_from_slice(&[1, 0, 15, 0, 8, 0, 0, 0, 15, 0, 0, 0, 1]);
     b
 }
@@ -699,6 +700,8 @@ mod tests {
     fn packet_only_appoints_master() {
         let p = master_packet();
         assert_eq!(&p[..11], b"Qspt1WmJOL\x2a");
+        assert_eq!(&p[11..23], b"CDJCompanion");
+        assert_eq!(&p[23..31], &[0; 8]);
         assert_eq!(&p[31..], &[1, 0, 15, 0, 8, 0, 0, 0, 15, 0, 0, 0, 1]);
     }
 }

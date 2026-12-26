@@ -7,14 +7,14 @@ Use Rust 1.98.1 (the CI toolchain), Node 22.12+ and npm. The Rust dependencies r
 ```sh
 ./scripts/setup.sh
 ./scripts/check-app.sh
-cargo run --locked -p pioneer-companion-host
+cargo run --locked -p cdj-companion-host
 ```
 
 Open `http://127.0.0.1:8787`. Set `OLC_BIND=127.0.0.1:8787` for local-only development; the default permits LAN access. Use a separate port and data directory for isolated checks. Only one service should own a physical CDJ network session.
 
 `check-app.sh` checks application documentation/publication contracts, Python helper checks, Rust formatting, tests, strict Clippy, compilation, UI formatting, TypeScript including unused declarations, UI tests and the production UI build. Tests use synthetic data rather than private music or exports. Socket-based checks need local TCP/UDP permissions.
 
-Format application packages with `cargo fmt -p pioneer-companion-core -p pioneer-companion-host` and UI sources with `npm --prefix source/ui run format`. Avoid formatting the entire vendored tree. Preserve source provenance and third-party notices.
+Format application packages with `cargo fmt -p cdj-companion-core -p cdj-companion-host` and UI sources with `npm --prefix source/ui run format`. Avoid formatting the entire vendored tree. Preserve source provenance and third-party notices.
 
 ## Desktop packages
 
@@ -28,7 +28,7 @@ Format application packages with `cargo fmt -p pioneer-companion-core -p pioneer
 
 Mac apps are written under `builds/macos-<arch>`; DMGs, ZIPs, Debian packages and checksums go under `builds/releases`. `NODE` can select a compatible Node executable. `OLC_SKIP_DMG=1` skips disk-image creation while retaining the app and ZIP.
 
-The Pi package grants `CAP_NET_BIND_SERVICE` for CDJ portmapper access on UDP 111 and `CAP_NET_RAW` for binding Pro DJ Link sockets to the selected network interface. Its install hook and capability are checked by CI. Mac builds include a Local USB Support installer that pins the hardened host executable signature. `scripts/test-mac-networking.py` checks live-process authentication without installing a system service. After administrator-approved installation, run the packaged `olc-host --check-local-usb-helper` to verify port handoff as an ordinary user.
+The Pi package grants `CAP_NET_BIND_SERVICE` for CDJ portmapper access on UDP 111 and `CAP_NET_RAW` for binding Pro DJ Link sockets to the selected network interface. Its install hook and capability are checked by CI. Mac builds include a Local USB Support installer that pins the hardened host executable signature. `scripts/test-mac-networking.py` checks live-process authentication without installing a system service. After administrator-approved installation, run the packaged `cdjc-host --check-local-usb-helper` to verify port handoff as an ordinary user.
 
 CI also runs the self-contained protocol, NFS and serving-diagnostic regressions
 using the vendored workspace lockfile. Tests needing the upstream export fixture
@@ -42,9 +42,9 @@ Linux release builds use a Debian Bookworm container. This establishes the glibc
 
 ```sh
 rustup target add aarch64-unknown-linux-gnu
-python3 -m venv /tmp/olc-cross
-/tmp/olc-cross/bin/pip install cargo-zigbuild==0.23.4 ziglang==0.15.2
-PATH="/tmp/olc-cross/bin:$PATH" ./scripts/build-pi-cross.sh
+python3 -m venv /tmp/cdjc-cross
+/tmp/cdjc-cross/bin/pip install cargo-zigbuild==0.23.4 ziglang==0.15.2
+PATH="/tmp/cdjc-cross/bin:$PATH" ./scripts/build-pi-cross.sh
 ```
 
 The cross-build targets glibc 2.36. Packaging verifies ELF architecture and required GLIBC symbols. Hardware checks remain necessary for USBs, touch, network operation and sustained playback.
@@ -62,13 +62,13 @@ The cross-build targets glibc 2.36. Packaging verifies ELF architecture and requ
 | `OLC_LIBRARY` | Optional legacy `export.pdb` for a browse-only local source and offline metadata matching. |
 | `OLC_CAPTURE` | Optional saved ANLZ analysis file for offline preview. |
 
-Use absolute paths. The corresponding `PIONEER_COMPANION_*` variables are compatibility aliases; an `OLC_*` value takes precedence. OLC does not load a `.env` file implicitly. Packaged data paths are described in [installation](distribution.md#data-and-backups); development defaults to `.local/app-data` under the project root.
+Use absolute paths. The corresponding `PIONEER_COMPANION_*` variables are compatibility aliases; an `OLC_*` value takes precedence. CDJCompanion does not load a `.env` file implicitly. Packaged data paths are described in [installation](distribution.md#data-and-backups); development defaults to `.local/app-data` under the project root.
 
 ## Source snapshots and documentation
 
 `scripts/prepare-distribution.py <new-directory>` creates an allowlisted source snapshot and `SOURCE-MANIFEST.sha256`. It excludes private exports, captures, credentials, dependencies and generated build output. Publication documentation is explicitly selected, including the screenshot gallery. Platform source roots and build scripts are allowlisted. Diagnostic UI builds use `vite build --mode experiments` and write `dist-experiments`, leaving production assets intact. The snapshot copies current source directly; private replacement files are never applied. It refuses to overwrite an existing destination.
 
-Keep application behavior in `source/ui` and `source/host`; native launchers own window and host lifecycle only. Review the snapshot and manifest before publishing. Read the remote branch before updating it so edits made on GitHub are retained. Documentation describes current behaviour: feature explanations belong in README and user guides; implementation contracts belong in architecture. Document only implemented features, current behaviour and known limitations. Do not include future plans, proposed features, roadmaps, development diaries or completed-work checklists.
+Keep application behavior in `source/ui` and `source/host`; native launchers own window and host lifecycle only. Review the snapshot and manifest before publishing. Run `python3 scripts/check-source-manifest.py` in the public checkout. The release workflow checks every tracked path and checksum before archiving the source. Read the remote branch before updating it so edits made on GitHub are retained. Documentation describes current behaviour: feature explanations belong in README and user guides; implementation contracts belong in architecture. Document only implemented features, current behaviour and known limitations. Do not include future plans, proposed features, roadmaps, development diaries or completed-work checklists.
 
 The root license, source credits and dependency notices must accompany source and binaries. After dependency changes, install the locked dependencies, populate the Cargo cache with `cargo metadata --locked`, then run `python3 scripts/collect-third-party-notices.py`. The collector fails when notices are missing. Review manually maintained source credits when adapting new code or protocol references.
 

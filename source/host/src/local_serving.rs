@@ -255,7 +255,9 @@ pub fn prepare(catalogs: &library::Shared, key: Key) -> Result<Prepared, String>
         artwork: image,
         analysis: ui,
         beats,
-        warning: Some("Local USB — keep OLC running and the USB connected during playback".into()),
+        warning: Some(
+            "Local USB — keep CDJCompanion running and the USB connected during playback".into(),
+        ),
     };
     if !current(catalogs, &key) {
         return Err("USB changed while preparing track".into());
@@ -295,6 +297,7 @@ pub fn prepare(catalogs: &library::Shared, key: Key) -> Result<Prepared, String>
 struct Registration {
     // Announcements alone do not mean a deck has discovered our USB.
     media_queried: bool,
+    menu_sent: Arc<std::sync::atomic::AtomicBool>,
     sent: usize,
     next: Instant,
     status_at: Instant,
@@ -355,7 +358,7 @@ impl Server {
         let media = Arc::new(MediaSet::new([Arc::new(Medium::synthetic(
             ServedSlot::USB,
             Library::default(),
-            "OLC LOCAL USB",
+            "CDJCompanion LOCAL USB",
         ))]));
         let db =
             DbServer::start_watching(db_config, media.clone(), Arc::new(LoadedTracks::default()))
@@ -385,7 +388,7 @@ impl Server {
             source: None,
             audio_paths: BTreeMap::new(),
             usb: UsbDetails {
-                label: "OLC LOCAL USB".into(),
+                label: "CDJCompanion LOCAL USB".into(),
                 ..Default::default()
             },
         })
@@ -394,7 +397,7 @@ impl Server {
         if self.source.as_ref().is_some_and(|(source, generation)| {
             source != &key.source || *generation != key.generation
         }) {
-            return Err("OLC serves one local USB library per connection session. Stop both CDJs, then restart OLC or reconnect both manual connections to use another or refreshed USB library.".into());
+            return Err("CDJCompanion serves one local USB library per connection session. Stop both CDJs, then restart CDJCompanion or reconnect both manual connections to use another or refreshed USB library.".into());
         }
         Ok(())
     }
@@ -413,7 +416,7 @@ impl Server {
             return Err("Invalid original USB track ID; no track published".into());
         }
         if self.library.tracks.contains_key(&id) {
-            return Err("This track is already served with different audio settings. Stop both CDJs, disconnect both in OLC, then reconnect before changing its audio format.".into());
+            return Err("This track is already served with different audio settings. Stop both CDJs, disconnect both in CDJCompanion, then reconnect before changing its audio format.".into());
         }
         let mut track = prepared.track;
         // Only explicitly unsupported audio needs a cache path. Compatible
@@ -525,6 +528,16 @@ impl Server {
             .get(&ip)
             .is_some_and(|r| r.media_queried && r.sent >= stages(self.local).len())
     }
+    // This firmware can reply to a LOAD while still ignoring the selection.
+    // Gate only its first load on the initial menu exchange for this peer.
+    pub fn ready_for_load(&self, ip: Ipv4Addr, model: &str) -> bool {
+        self.ready(ip)
+            && (model != "XDJ-1000MK2"
+                || self
+                    .registrations
+                    .get(&ip)
+                    .is_some_and(|r| r.menu_sent.load(std::sync::atomic::Ordering::Relaxed)))
+    }
     pub fn collision(&self, bytes: &[u8], from: std::net::IpAddr) -> bool {
         if from == self.local {
             return false;
@@ -598,13 +611,17 @@ impl Server {
                     "Local USB serving requires both CDJs on the same network interface".into(),
                 );
             }
-            let r = self.registrations.entry(ip).or_insert(Registration {
-                media_queried: false,
-                sent: 0,
-                next: Instant::now(),
-                status_at: Instant::now(),
-                counter: 0,
-            });
+            let r = self
+                .registrations
+                .entry(ip)
+                .or_insert_with(|| Registration {
+                    menu_sent: self._db.watch_menu(ip),
+                    media_queried: false,
+                    sent: 0,
+                    next: Instant::now(),
+                    status_at: Instant::now(),
+                    counter: 0,
+                });
             if Instant::now() >= r.next {
                 if r.sent == 0 {
                     prolink::serve::diagnostics::record(format!("registration_started peer={ip}"));
@@ -695,7 +712,8 @@ pub fn compatible_audio(
         .collect();
     let nexus = matches!(model.as_str(), "CDJ2000" | "CDJ2000NEXUS" | "CDJ2000NXS");
     let newer = matches!(model.as_str(), "CDJ2000NXS2" | "CDJ2000NEXUS2" | "CDJ3000");
-    if !nexus && !newer {
+    let xdj = model == "XDJ1000MK2";
+    if !nexus && !newer && !xdj {
         return Ok(());
     }
     let format = format.to_ascii_lowercase();
@@ -708,7 +726,7 @@ pub fn compatible_audio(
         return Err("UNSUPPORTED FORMAT: this CDJ cannot decode the original audio".into());
     }
     let allowed: &[u32] = if lossless {
-        if nexus {
+        if nexus || xdj {
             &[44100, 48000]
         } else {
             &[44100, 48000, 88200, 96000]
@@ -741,7 +759,7 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             let path = std::env::temp_dir().join(format!(
-                "olc-serving-{}-{}",
+                "cdjc-serving-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -1276,6 +1294,20 @@ mod tests {
         assert!(prepare(&catalogs, key).is_err());
     }
     #[test]
+    fn xdj_lossless_audio_stops_at_48_khz() {
+        for format in ["wav", "aiff", "flac", "alac"] {
+            for rate in [44100, 48000] {
+                assert!(compatible_audio(format, rate, 24, "XDJ-1000MK2").is_ok());
+            }
+            for rate in [88200, 96000] {
+                assert!(compatible_audio(format, rate, 24, "XDJ-1000MK2").is_err());
+                assert!(compatible_audio(format, rate, 24, "CDJ-2000NXS2").is_ok());
+            }
+        }
+        assert!(crate::transcoding::known_model("XDJ-1000MK2"));
+        assert!(!crate::transcoding::known_model("XDJ-1000"));
+    }
+    #[test]
     fn original_formats_are_checked_without_transcoding() {
         let mut track = Track {
             container: Container::WAV,
@@ -1305,6 +1337,7 @@ mod tests {
                 ip,
                 Registration {
                     media_queried: false,
+                    menu_sent: server._db.watch_menu(ip),
                     sent: stages(server.local).len(),
                     next: Instant::now(),
                     status_at: Instant::now(),
@@ -1334,6 +1367,17 @@ mod tests {
                 "LINK on one deck cannot ready another"
             );
         }
+        assert!(server.ready_for_load(first, "CDJ-2000NXS2"));
+        assert!(!server.ready_for_load(first, "XDJ-1000MK2"));
+        server.registrations[&second]
+            .menu_sent
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        assert!(!server.ready_for_load(first, "XDJ-1000MK2"));
+        assert!(!server.ready_for_load(second, "XDJ-1000MK2"));
+        server.registrations[&first]
+            .menu_sent
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        assert!(server.ready_for_load(first, "XDJ-1000MK2"));
         // Removing a peer also removes its readiness; reconnection must discover again.
         let socket = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
         server.tick(&[], &socket, &socket).unwrap();

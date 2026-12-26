@@ -287,6 +287,11 @@ impl Peer {
             self.observed = Some((s, at));
         }
     }
+    // Keep serving until the direct peer times out. A brief gap in status
+    // must block new loads without discarding a deck's media handshake.
+    fn serving_peer(&self) -> bool {
+        self.error.is_none() && self.observed.is_some()
+    }
     fn fresh(&self) -> Option<&status::CdjStatus> {
         self.observed
             .as_ref()
@@ -603,7 +608,7 @@ async fn observe_direct(
                         let store=shared.lock().unwrap().configurations.clone().ok_or("Configuration storage unavailable")?;
                         let use_source=local_server.as_ref().is_some_and(|server|server.ready(peer.ip));
                         let sender=if use_source{crate::local_serving::NUMBER}else{15};
-                        let name=prolink_proto::DeviceName::new(if use_source{"CDJ-2000nexus"}else{"OLC"});
+                        let name=prolink_proto::DeviceName::new(if use_source{"CDJ-2000nexus"}else{"CDJCompanion"});
                         let bytes=crate::cdj_config::encode(&store,&command.body,crate::cdj_config::PlayerEvidence{identity:&format!("ip:{}",peer.ip),ip:&peer.ip.to_string(),model:&s.name().as_str(),number,age:peer.observed.as_ref().unwrap().1.elapsed(),playing:s.flags().is_none_or(|f|f.is_playing()),play_state:s.play_state().unwrap_or(255),track_loaded:s.track_id()>0},sender,name)?;
                         socket.try_send_to(&bytes,(peer.ip,50002).into()).map_err(|e|e.to_string())?;
                         Ok(crate::cdj_config::sent(&command.body,sender))
@@ -703,14 +708,18 @@ async fn observe_direct(
         if let Some(server) = &mut local_server {
             let destinations: Vec<_> = peers
                 .values()
-                .filter(|p| p.fresh().is_some())
+                .filter(|p| p.serving_peer())
                 .map(|p| (p.ip, p.local))
                 .collect();
             server.tick(&destinations, &discovery, &socket)?;
             let ready: Vec<_> = local_queue
                 .iter()
-                .filter(|(_, (_, _, _, ip, at))| {
-                    server.ready(*ip) || at.elapsed() > Duration::from_secs(8)
+                .filter(|(target, (_, _, _, ip, at))| {
+                    at.elapsed() > Duration::from_secs(8)
+                        || peers
+                            .get(*target)
+                            .and_then(Peer::fresh)
+                            .is_some_and(|s| server.ready_for_load(*ip, &s.name().as_str()))
                 })
                 .map(|(target, _)| *target)
                 .collect();
@@ -725,7 +734,8 @@ async fn observe_direct(
                         .get(&target)
                         .filter(|p| p.ip == ip)
                         .ok_or("Target changed or disconnected")?;
-                    if !server.ready(ip) {
+                    let s = peer.fresh().ok_or("Target status is stale; no load sent")?;
+                    if !server.ready_for_load(ip, &s.name().as_str()) {
                         return Err(format!(
                             "CDJ {target} has not discovered the local USB yet. Press LINK on CDJ {target}, wait for your local USB to appear, then load again. No load command was sent."
                         ));
@@ -733,7 +743,6 @@ async fn observe_direct(
                     if !crate::local_serving::current(&catalogs, &key) {
                         return Err("USB changed or disconnected; no load sent".into());
                     }
-                    let s = peer.fresh().ok_or("Target status is stale; no load sent")?;
                     validate_load(s, peer.observed.as_ref().unwrap().1.elapsed())?;
                     crate::local_serving::compatible(
                         server.track(track).ok_or("Served track disappeared")?,
@@ -1362,6 +1371,38 @@ mod tests {
             loop_pulse_at: None,
             current_loop: None,
         }
+    }
+    #[test]
+    fn status_gap_preserves_serving_but_blocks_new_loads() {
+        let mut deck = peer(Ipv4Addr::LOCALHOST, 1, false);
+        deck.observed.as_mut().unwrap().1 -= Duration::from_millis(1200);
+        assert!(deck.fresh().is_none());
+        assert!(deck.serving_peer());
+        deck.fail(
+            &crate::library::with_local_path(None, None),
+            "Disconnected".into(),
+        );
+        assert!(!deck.serving_peer());
+    }
+    #[tokio::test]
+    async fn stopped_task_cannot_leave_live_decks_linking() {
+        let task = tokio::spawn(async {});
+        while !task.is_finished() {
+            tokio::task::yield_now().await;
+        }
+        let shared = Shared::default();
+        {
+            let mut state = shared.lock().unwrap();
+            state.direct_task = Some(task);
+            state.enabled = true;
+            state
+                .decks
+                .push(json!({"number":1,"connection":"connected"}));
+        }
+        let status = snapshot(&shared);
+        assert_eq!(status["decks"], json!([]));
+        assert_eq!(status["enabled"], false);
+        assert!(status["error"].as_str().unwrap().contains("reconnect"));
     }
     #[test]
     fn dual_loads_resolve_source_usb_and_target_independently() {

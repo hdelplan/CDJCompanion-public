@@ -9,11 +9,7 @@ on:
       release_tag:
         description: Version tag matching source/host/Cargo.toml
         type: string
-        default: v0.5.0
-      refresh:
-        description: Refresh existing release assets without an announcement
-        type: boolean
-        default: false
+        default: v0.6.0
   pull_request:
     paths:
       - source/host/Cargo.toml
@@ -48,7 +44,24 @@ jobs:
       - run: npm --prefix source/ui ci
       - run: python3 scripts/test-mac-networking.py
       - run: ./scripts/build-macos.sh ${{ matrix.arch }}
-      - run: python3 scripts/smoke-host.py builds/macos-${{ matrix.arch }}/OneLibraryCompanion.app/Contents/Resources/olc-host --ui builds/macos-${{ matrix.arch }}/OneLibraryCompanion.app/Contents/Resources/dist
+      - name: Verify the Mac downloads and launch the extracted host
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd builds/releases && shasum -a 256 -c *.sha256)
+          unpack="$RUNNER_TEMP/CDJCompanion download"
+          mount="$RUNNER_TEMP/CDJCompanion image"
+          ditto -x -k builds/releases/*-macos-${{ matrix.arch }}.zip "$unpack"
+          hdiutil verify builds/releases/*-macos-${{ matrix.arch }}.dmg
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" builds/releases/*-macos-${{ matrix.arch }}.dmg
+          trap 'hdiutil detach "$mount"' EXIT
+          app=CDJCompanion.app
+          codesign --verify --deep --strict "$unpack/$app"
+          codesign --verify --deep --strict "$mount/$app"
+          diff -qr "$mount/$app" "$unpack/$app"
+          resources="$unpack/$app/Contents/Resources"
+          python3 scripts/check-distribution.py --ui "$resources/dist"
+          python3 scripts/smoke-host.py "$resources/cdjc-host" --ui "$resources/dist"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.arch }}
@@ -76,9 +89,17 @@ jobs:
       - name: Verify installed local USB permission
         shell: bash
         run: |
-          apt-get install -y ./builds/releases/onelibrarycompanion-host_*_arm64.deb
-          test "$(getcap /usr/lib/onelibrarycompanion/olc-host)" = "/usr/lib/onelibrarycompanion/olc-host cap_net_bind_service,cap_net_raw=ep"
-      - run: python3 scripts/smoke-host.py target/release/pioneer-companion-host
+          apt-get install -y ./builds/releases/cdjcompanion-host_*_arm64.deb
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./builds/releases/cdjcompanion_*_arm64.deb
+          test -x /usr/bin/cdjc
+          grep -Fx 'Exec=cdjc' /usr/share/applications/cdjcompanion.desktop
+          grep -Fq 'Exec=/usr/bin/cdjc' /usr/lib/cdjcompanion/cdjc.py
+          python3 -c "import gi; gi.require_version('WebKit2', '4.1'); from gi.repository import Gtk, WebKit2"
+          test "$(getcap /usr/lib/cdjcompanion/cdjc-host)" = "/usr/lib/cdjcompanion/cdjc-host cap_net_bind_service,cap_net_raw=ep"
+      - name: Verify installed Pi host and interface
+        run: |
+          python3 scripts/check-distribution.py --ui /usr/lib/cdjcompanion/dist
+          python3 scripts/smoke-host.py /usr/lib/cdjcompanion/cdjc-host --ui /usr/lib/cdjcompanion/dist
       - uses: actions/upload-artifact@v4
         with:
           name: raspberry-pi-arm64
@@ -104,31 +125,25 @@ jobs:
           set -euo pipefail
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("source/host/Cargo.toml", "rb"))["package"]["version"])')
           test "$RELEASE_TAG" = "v$version"
-          git archive --format=zip --prefix=OneLibraryCompanion/ --output="artifacts/OneLibraryCompanion-$version-source.zip" HEAD
+          python3 scripts/check-source-manifest.py
+          git archive --format=zip --prefix=CDJCompanion/ --output="artifacts/CDJCompanion-$version-source.zip" HEAD
           for arch in arm64 x86_64; do
-            test -s "artifacts/OneLibraryCompanion-$version-macos-$arch.dmg"
-            test -s "artifacts/OneLibraryCompanion-$version-macos-$arch.zip"
+            test -s "artifacts/CDJCompanion-$version-macos-$arch.dmg"
+            test -s "artifacts/CDJCompanion-$version-macos-$arch.zip"
           done
-          test -s "artifacts/onelibrarycompanion-host_${version}_arm64.deb"
-          test -s "artifacts/onelibrarycompanion_${version}_arm64.deb"
+          test -s "artifacts/cdjcompanion-host_${version}_arm64.deb"
+          test -s "artifacts/cdjcompanion_${version}_arm64.deb"
           (cd artifacts && sha256sum *.dmg *.zip *.deb > SHA256SUMS.txt)
       - name: Create prerelease
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
           PUBLISH: ${{ inputs.publish }}
-          REFRESH: ${{ inputs.refresh }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$REFRESH" == true ]]; then
-            test "$PUBLISH" = true
-            gh release view "$RELEASE_TAG" >/dev/null
-            gh release upload "$RELEASE_TAG" artifacts/* --clobber
-            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA" -F force=true
-            exit 0
-          fi
-          gh release create "$RELEASE_TAG" artifacts/* --draft --prerelease --target "$GITHUB_SHA" --title "OneLibraryCompanion $RELEASE_TAG — preview" --notes-file docs/release-notes.md
+          sed -E "s|\]\(([a-zA-Z0-9_-]+\.md)\)|](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/\1)|g" docs/release-notes.md > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$RELEASE_TAG" artifacts/* --draft --prerelease --target "$GITHUB_SHA" --title "CDJCompanion $RELEASE_TAG — preview" --notes-file "$RUNNER_TEMP/release-notes.md"
           if [[ "$PUBLISH" == true ]]; then
             gh release edit "$RELEASE_TAG" --draft=false --prerelease
           fi

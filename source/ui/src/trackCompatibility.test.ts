@@ -110,3 +110,16 @@ test("original CDJ-2000 flags FLAC and ALAC and offers local conversion", async 
   }
   assert.equal(unsupportedReason(track("mp3"), player("CDJ-2000")), null);
 });
+
+test("XDJ-1000MK2 supports lossless audio to 48 kHz and local conversion", async () => {
+  const { canTranscode } = await import("./trackCompatibility");
+  const deck = player("XDJ-1000MK2");
+  for (const format of ["wav", "aiff", "flac", "alac"]) {
+    assert.equal(unsupportedReason(track(format, 48000, 24), deck), null);
+    const high = track(format, 96000, 24);
+    assert.ok(unsupportedReason(high, deck));
+    assert.equal(canTranscode(high, "local-usb:1", deck), true);
+    assert.equal(canTranscode(high, "cdj:1:usb", deck), false);
+    assert.equal(unsupportedReason(high, player("CDJ-2000NXS2")), null);
+  }
+});

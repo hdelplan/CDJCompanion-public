@@ -7,14 +7,18 @@ import urllib.request
 import urllib.error
 
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--ui', type=Path, help='Production UI directory in the installed application')
 parser.add_argument('--url', help='Optional isolated desktop host URL for read-only HTTP checks')
 parser.add_argument('--experimental-ui', type=Path, help='Also check an optional diagnostic UI build')
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
-prod = root / 'source/ui/dist'
+prod = args.ui or root / 'source/ui/dist'
 for folder in [prod, *([args.experimental_ui] if args.experimental_ui else [])]:
     assert (folder / 'index.html').is_file(), f'Build {folder} first'
-    assert 'OneLibraryCompanion' in (folder / 'index.html').read_text()
+    assert 'CDJCompanion' in (folder / 'index.html').read_text()
+    splash = (folder / 'startup.html').read_text()
+    assert 'Starting CDJCompanion…' in splash and 'class="startup-wave"' in splash
+    assert '<script' not in splash and ' src=' not in splash and ' href=' not in splash
     for source in [root / 'LICENSE', root / 'THIRD_PARTY_NOTICES.md', *sorted((root / 'third-party-licenses').iterdir())]:
         bundled = folder / 'licenses' / source.relative_to(root)
         assert bundled.is_file() and bundled.read_bytes() == source.read_bytes(), f'Missing or stale bundled notice: {bundled}'
@@ -31,7 +35,7 @@ if args.url:
         with urllib.request.urlopen(args.url.rstrip('/') + path, timeout=3) as response:
             return json.load(response)
     health = request('/api/health')
-    assert health['product'] == 'OneLibraryCompanion' and health['experiments'] is False
+    assert health['product'] == 'CDJCompanion' and health['experiments'] is False
     assert health['live'] is False, 'Use an isolated offline smoke-test host'
     info = request('/api/app')
     assert info['authentication'] == 'none'

@@ -29,7 +29,7 @@ impl Server {
             let data_dir = PathBuf::from(
                 std::env::var_os("HOME").ok_or("Missing application home directory")?,
             )
-            .join("Library/Application Support/PioneerCompanion");
+            .join("Library/Application Support/CDJCompanion");
             #[cfg(not(target_os = "ios"))]
             let data_dir = ui_root.join(".local/app-data");
             let app = super::app_router(
@@ -59,7 +59,7 @@ impl Server {
             };
             runtime.spawn(async move {
                 if let Err(error) = axum::serve(listener, app).await {
-                    eprintln!("Embedded OLC service stopped: {error}");
+                    eprintln!("Embedded CDJCompanion service stopped: {error}");
                 }
             });
         }

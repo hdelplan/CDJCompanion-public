@@ -1,0 +1,136 @@
+.local-wide-touch .library-save input,
+.local-wide-touch .library-save button {
+  font-size: 0.8em;
+  padding: 6px;
+}
+.local-wide-touch .library-sidebar .library-save + small {
+  font-size: 0.8em;
+}
+.local-wide-touch .library-row-load button {
+  font-size: calc(var(--library-load-font) * 0.7);
+}
+.local-wide-touch .library-filter-slot > label,
+.local-wide-touch .library-filter-slot .library-facet,
+.local-wide-touch .library-filter-slot select,
+.local-wide-touch .library-filter-slot .library-bpm label {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.local-wide-touch .library-filter-slot select,
+.local-wide-touch .library-filter-slot .library-facet > summary {
+  min-height: 42px;
+}
+.local-wide-touch .library-table th {
+  font-size: calc(11.7px * var(--text-scale, 1));
+  height: 36px;
+}
+.local-wide-touch .set-screen .set-table td {
+  font-size: 1.2em;
+}
+.local-wide-touch .set-screen .set-track-title {
+  font-size: calc(14.4px * var(--text-scale, 1));
+}
+.local-wide-touch .set-screen .set-table td > small {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.local-wide-touch .set-screen .set-table .library-stars {
+  font-size: calc(15.6px * var(--text-scale, 1));
+}
+.local-wide-touch .set-screen .set-export > span {
+  font-size: calc(10.8px * var(--text-scale, 1));
+}
+.local-wide-touch .set-screen .set-export select,
+.local-wide-touch .set-screen .set-export button {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+.local-wide-touch .config-workspace {
+  --text-scale: 1.62;
+}
+.touch-keyboard {
+  position: absolute;
+  z-index: 1000;
+  right: 2%;
+  bottom: 2%;
+  width: 57%;
+  padding: 10px;
+  border: 1px solid #64727b;
+  border-radius: 8px;
+  background: #20282e;
+  box-shadow: 0 4px 24px #000b;
+}
+.touch-keyboard-top {
+  top: 2%;
+  bottom: auto;
+}
+.touch-keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 5px 0;
+}
+.touch-keyboard-row button {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: 1px solid #66747b;
+  border-radius: 4px;
+  background: #38444c;
+  color: white;
+  font-size: 20px;
+}
+.touch-keyboard-row .touch-keyboard-space {
+  flex: 5;
+}
+
+/* Keep intrinsic filter widths measurable while distributing spare space. */
+.local-wide-touch .library-filter-controls > .library-filter-section {
+  flex: 1 1 auto;
+  justify-content: space-between;
+}
+.local-wide-touch .library-filter-slot > label > select,
+.local-wide-touch .library-filter-slot .library-bpm select,
+.local-wide-touch .library-filter-section .library-facet > summary,
+.local-wide-touch .library-screen .library-inline-tags button,
+.local-wide-touch .library-filter-overflow-button {
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 42px;
+  font-size: calc(14px * var(--text-scale, 1));
+}
+.local-wide-touch .library-filter-section .library-facet > summary {
+  display: flex;
+  align-items: center;
+}
+.local-wide-touch .library-filter-section .library-bpm select {
+  width: 94px;
+}
+.local-wide-touch .library-filter-slot[data-filter="rating"] > label > select {
+  width: 140px;
+}
+.local-wide-touch .library-filter-overflow-button {
+  width: 140px;
+}
+.local-wide-touch .library-screen .library-inline-tags button {
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+/* Give navigation more room by taking the extra height from the footer. */
+.local-wide-touch nav {
+  height: 54px;
+}
+.local-wide-touch .navigation button,
+.local-wide-touch .navigation .primary-screen-toggle {
+  font-size: calc(13.75px * var(--text-scale, 1));
+  padding-inline: 22px;
+}
+.local-wide-touch .navigation .primary-screen-toggle {
+  min-width: 300px;
+}
+.local-wide-touch .library-screen,
+.local-wide-touch .set-screen,
+.local-wide-touch .config-page {
+  height: calc(100% - 54px);
+}
+.local-wide-touch footer {
+  height: 36px;
+}

@@ -8,18 +8,43 @@ if CommandLine.arguments.contains("--ipad") {
 } else {
     NSBezierPath(roundedRect: NSRect(x: 32, y: 32, width: 960, height: 960), xRadius: 212, yRadius: 212).fill()
 }
-let wave = NSBezierPath()
-wave.move(to: NSPoint(x: 152, y: 676))
-for (x, y) in [(244,676),(288,792),(352,552),(416,736),(476,676),(872,676)] { wave.line(to: NSPoint(x:x,y:y)) }
-wave.lineWidth = 36
-wave.lineCapStyle = .round
-wave.lineJoinStyle = .round
-NSColor(calibratedRed: 0.93, green: 0.67, blue: 0.33, alpha: 1).setStroke()
-wave.stroke()
-let text = "OLC" as NSString
-let attributes: [NSAttributedString.Key:Any] = [.font:NSFont.boldSystemFont(ofSize:280), .foregroundColor:NSColor(calibratedWhite:0.95,alpha:1)]
-let size = text.size(withAttributes:attributes)
-text.draw(at:NSPoint(x:(1024-size.width)/2,y:220),withAttributes:attributes)
+// Illuminated transport button with a dark metallic face.
+func disc(_ radius: CGFloat) -> NSBezierPath {
+    NSBezierPath(ovalIn: NSRect(x: 512-radius, y: 512-radius, width: 2*radius, height: 2*radius))
+}
+func gray(_ level: CGFloat) -> NSColor {
+    NSColor(srgbRed: level, green: level, blue: level, alpha: 1)
+}
+let green = NSColor(srgbRed: 0.16, green: 1, blue: 0.26, alpha: 1)
+NSGradient(starting: gray(0.04), ending: gray(0.34))!.draw(in: disc(457), angle: 90)
+NSColor.black.setFill()
+disc(446).fill()
+NSGraphicsContext.saveGraphicsState()
+let glow = NSShadow()
+glow.shadowColor = green.withAlphaComponent(0.85)
+glow.shadowBlurRadius = 44
+glow.shadowOffset = .zero
+glow.set()
+green.setFill()
+disc(425).fill()
+NSGraphicsContext.restoreGraphicsState()
+NSColor.black.setFill()
+disc(365).fill()
+NSGradient(colors: [gray(0.64), gray(0.12), gray(0.42)])!.draw(in: disc(345), angle: -72)
+NSGradient(colors: [gray(0.33), gray(0.17), gray(0.09)])!.draw(in: disc(330), angle: -90)
+NSColor.white.setFill()
+let play = NSBezierPath()
+play.move(to: NSPoint(x: 372, y: 735))
+play.line(to: NSPoint(x: 520, y: 646))
+play.line(to: NSPoint(x: 372, y: 557))
+play.close()
+play.fill()
+for x in [552, 635] {
+    NSBezierPath(rect: NSRect(x: x, y: 563, width: 49, height: 166)).fill()
+}
+let label = "CDJ" as NSString
+let style: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 200, weight: .black), .foregroundColor: NSColor.white]
+label.draw(at: NSPoint(x: (1024-label.size(withAttributes: style).width)/2, y: 282), withAttributes: style)
 image.unlockFocus()
 let bitmap = NSBitmapImageRep(data:image.tiffRepresentation!)!
 var output = bitmap

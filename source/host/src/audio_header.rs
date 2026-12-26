@@ -54,7 +54,7 @@ mod tests {
     use super::*;
     #[test]
     fn pcm_header_and_odd_padded_chunks_are_read_without_changing_file() {
-        let path = std::env::temp_dir().join(format!("olc-header-{}.wav", std::process::id()));
+        let path = std::env::temp_dir().join(format!("cdjc-header-{}.wav", std::process::id()));
         let mut bytes = b"RIFF\0\0\0\0WAVEJUNK\x01\0\0\0x\0fmt \x10\0\0\0".to_vec();
         bytes.extend_from_slice(&1u16.to_le_bytes());
         bytes.extend_from_slice(&2u16.to_le_bytes());

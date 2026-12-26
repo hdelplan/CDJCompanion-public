@@ -43,6 +43,7 @@ mod set_history_import;
 mod subnet_search;
 mod sync_tap;
 mod transcoding;
+mod usb_position;
 mod waveform_transport;
 use axum::{
     Json, Router,
@@ -317,7 +318,7 @@ async fn library_tracks(
 async fn health(State(app): State<Arc<App>>) -> Json<Value> {
     let state = app.live.lock().unwrap();
     Json(
-        json!({"product":"OneLibraryCompanion","version":env!("CARGO_PKG_VERSION"),"experiments":EXPERIMENTS,"instance":distribution::instance_id(),"mode":if state.enabled {"live-monitor"} else {"offline-read-only"},"live":state.enabled,"error":state.error}),
+        json!({"product":"CDJCompanion","version":env!("CARGO_PKG_VERSION"),"experiments":EXPERIMENTS,"instance":distribution::instance_id(),"mode":if state.enabled {"live-monitor"} else {"offline-read-only"},"live":state.enabled,"error":state.error}),
     )
 }
 async fn host_action(
@@ -328,6 +329,11 @@ async fn host_action(
     host_controls::playback_guard(&app.live.lock().unwrap().decks)
         .map_err(|e| (StatusCode::CONFLICT, e))?;
     host_controls::control(headers, request).await
+}
+async fn usb_position_command(State(app): State<Arc<App>>, Json(body): Json<Value>) -> ApiResult {
+    usb_position::command(&app.live, body)
+        .map(Json)
+        .map_err(|e| (StatusCode::BAD_REQUEST, e))
 }
 async fn live_status(State(app): State<Arc<App>>) -> Json<Value> {
     Json(live::snapshot(&app.live))
@@ -340,8 +346,13 @@ async fn live_events(
     let receiver = live::subscribe(&app.live);
     let initial = live::snapshot(&app.live);
     let stream = futures_util::stream::unfold(
-        (Some(initial), receiver),
-        |(initial, mut receiver)| async move {
+        (
+            Some(initial),
+            receiver,
+            app.live.clone(),
+            tokio::time::Instant::now(),
+        ),
+        |(initial, mut receiver, live, next_at)| async move {
             if distribution::SHUTTING_DOWN.load(std::sync::atomic::Ordering::Relaxed) {
                 return None;
             }
@@ -349,12 +360,17 @@ async fn live_events(
                 value
             } else {
                 tokio::select! { result = receiver.changed() => { result.ok()?; }, _ = tokio::time::sleep(std::time::Duration::from_secs(1)) => {} }
-                receiver.borrow_and_update().clone()
+                // Coalesce both USB workers/network updates to display cadence.
+                // Re-snapshot after waiting so age and identity are current.
+                tokio::time::sleep_until(next_at).await;
+                receiver.borrow_and_update();
+                live::snapshot(&live)
             };
             value["jogCapture"] = jog_trace::state();
+            let next_at = tokio::time::Instant::now() + std::time::Duration::from_nanos(16_666_667);
             Some((
                 Ok(axum::response::sse::Event::default().data(value.to_string())),
-                (None, receiver),
+                (None, receiver, live, next_at),
             ))
         },
     );
@@ -423,13 +439,19 @@ fn app_router(
 ) -> Router {
     transcoding::init(&data_dir);
     bug_report::init();
+    usb_position::init(&data_dir);
     let library = library::with_local_path(interface.clone(), library_path);
     local_media::start(library.clone());
     let live = live::start(interface, library.clone());
+    usb_position::start(&live);
     let diagnostics = load_diagnostics::Recorder::start(&data_dir, live.clone());
     let configurations = cdj_config::start(&data_dir, live.clone());
     let history = set_history::start(data_dir, live.clone());
     let router = Router::new()
+        .route(
+            "/api/usb-position",
+            get(|| async { Json(usb_position::report()) }).post(usb_position_command),
+        )
         .route("/api/bug-report", get(bug_report::status).post(bug_command))
         .route("/api/bug-report/browser", post(bug_report::browser))
         .route("/api/bug-report/latest", get(bug_report::latest));

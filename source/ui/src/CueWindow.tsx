@@ -211,7 +211,7 @@ export function CueWindow({
                     2,
                   ),
                 ],
-                "olc-cue-windows.json",
+                "cdjc-cue-windows.json",
                 { type: "application/json" },
               ),
             );

@@ -24,7 +24,9 @@ impl LoadUsbTrack {
         let mut packet = [0; 88];
         packet[..10].copy_from_slice(b"Qspt1WmJOL");
         packet[10] = 0x19;
-        packet[11..27].copy_from_slice(b"OLC\0\0\0\0\0\0\0\0\0\0\0\0\0");
+        // The device name occupies 20 bytes, padded by the zeroed packet.
+        let name = b"CDJCompanion";
+        packet[11..11 + name.len()].copy_from_slice(name);
         packet[0x1f] = 1;
         packet[0x21] = self.sender;
         packet[0x23] = 0x34;

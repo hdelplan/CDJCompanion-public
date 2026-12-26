@@ -12,7 +12,8 @@ export function unsupportedReason(
   const nexus = ["CDJ2000", "CDJ2000NEXUS", "CDJ2000NXS"].includes(model);
   const nxs2 = ["CDJ2000NXS2", "CDJ2000NEXUS2"].includes(model);
   const cdj3000 = model === "CDJ3000";
-  if (!nexus && !nxs2 && !cdj3000) return null;
+  const xdj = model === "XDJ1000MK2";
+  if (!nexus && !nxs2 && !cdj3000 && !xdj) return null;
   const format =
     typeof track.format === "string" ? track.format.toLowerCase() : "";
   const lossless = ["wav", "aiff", "flac", "alac"].includes(format);
@@ -20,7 +21,7 @@ export function unsupportedReason(
   if (nexus && ["flac", "alac"].includes(format))
     return `${player.name} cannot play ${format.toUpperCase()}`;
   const rates = lossless
-    ? nexus
+    ? nexus || xdj
       ? [44100, 48000]
       : [44100, 48000, 88200, 96000]
     : cdj3000
@@ -68,6 +69,7 @@ export function canTranscode(
       "CDJ2000NXS2",
       "CDJ2000NEXUS2",
       "CDJ3000",
+      "XDJ1000MK2",
     ].includes(model) &&
     ["wav", "aiff", "flac", "alac", "mp3", "aac"].includes(
       String(track.format).toLowerCase(),

@@ -1,3 +1,4 @@
+import { positionTrafficLight } from "./usbPositionModel";
 import { DeckComparison } from "./DeckComparison";
 import { SyncStatus } from "./SyncStatus";
 import { useState } from "react";
@@ -89,6 +90,18 @@ export function StatusDisplay({
                   />
                 )}
                 <div className="main-signal">
+                  {deck?.live &&
+                    (() => {
+                      const input = positionTrafficLight(deck.live);
+                      return (
+                        <span
+                          className={`position-source position-source-${input.tone}`}
+                          role="img"
+                          title={input.title}
+                          aria-label={`CDJ ${deck.live.number} position input: ${input.label}`}
+                        />
+                      );
+                    })()}
                   <button
                     className="track-info-button"
                     aria-label={`Track information for deck ${deck?.live?.number ?? i + 1}`}

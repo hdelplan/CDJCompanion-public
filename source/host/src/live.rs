@@ -23,7 +23,7 @@ pub struct LiveState {
     last_disconnect: Value,
     pub decks: Vec<Value>,
     assets: BTreeMap<String, Asset>,
-    last_update: Instant,
+    pub(crate) last_update: Instant,
     updates: tokio::sync::watch::Sender<Value>,
     loader: Option<crate::loading::Sender>,
 }
@@ -60,11 +60,11 @@ fn play_state_label(status: prolink::monitor::PlayerStatus) -> &'static str {
 pub fn subscribe(shared: &Shared) -> tokio::sync::watch::Receiver<Value> {
     shared.lock().unwrap().updates.subscribe()
 }
-fn publish(state: &LiveState) {
+pub(crate) fn publish(state: &LiveState) {
     crate::jog_trace::snapshot(&state.decks);
     state
         .updates
-        .send_replace(json!({"enabled":state.enabled,"error":state.error,"lastDisconnect":state.last_disconnect,"decks":state.decks,"directPeers":state.direct_peers,"discovery":state.connection}));
+        .send_replace(json!({"enabled":state.enabled,"error":state.error,"lastDisconnect":state.last_disconnect,"decks":position_decks(state),"directPeers":state.direct_peers,"discovery":state.connection}));
 }
 #[derive(Clone)]
 pub(crate) struct Asset {
@@ -161,9 +161,27 @@ pub async fn load(shared: &Shared, body: Value) -> Value {
         }
     }
 }
+fn position_decks(state: &LiveState) -> Vec<Value> {
+    let mut decks = state.decks.clone();
+    crate::usb_position::overlay(&mut decks, state.last_update.elapsed());
+    decks
+}
 pub fn snapshot(shared: &Shared) -> Value {
     let state = shared.lock().unwrap();
-    json!({"enabled":state.enabled,"error":state.error,"lastDisconnect":state.last_disconnect,"decks":state.decks,"directPeers":state.direct_peers,"discovery":state.connection})
+    if state.enabled
+        && state
+            .direct_task
+            .as_ref()
+            .is_some_and(|task| task.is_finished())
+    {
+        // A failed observer can leave the last published status frozen as fresh.
+        let error = state.error.as_deref().unwrap_or(
+            "CDJ link stopped. Check both decks, unload them and reconnect in CDJ connections.",
+        );
+        return json!({"enabled":false,"error":error,"lastDisconnect":state.last_disconnect,
+            "decks":[],"directPeers":[],"discovery":state.connection});
+    }
+    json!({"enabled":state.enabled,"error":state.error,"lastDisconnect":state.last_disconnect,"decks":position_decks(&state),"directPeers":state.direct_peers,"discovery":state.connection})
 }
 pub fn analysis(shared: &Shared, number: u8) -> Option<Value> {
     let state = shared.lock().unwrap();
@@ -214,7 +232,8 @@ async fn observe(
     catalogs: crate::library::Shared,
 ) -> Result<(), String> {
     let observation_epoch = Instant::now();
-    tokio::time::sleep(Duration::from_secs(3)).await;
+    // Reuse the discovery session selected by auto_discovery, including
+    // announcements received while waiting for the configured player pair.
     let observer = VirtualCdj::observe(
         &discovery,
         VirtualCdjConfig {
@@ -531,7 +550,7 @@ async fn observe(
                 "positionSource":if tracked.is_some() {"beat-motion"} else if fine_position.is_some() {"bar-phase"} else if has_beat_phase {"beat-grid-estimate"} else {"status-beat-estimate"},
                 "positionQuality":if tracked.is_some() {"beat"} else {fine_position.map_or(if position.is_some() {"coarse"} else {"unavailable"}, |p|p.quality())},
                 "playState":status.map(play_state_label),
-                "bpm":status.and_then(|s|s.effective_bpm()),"pitch":status.and_then(|s|s.pitch).map(|p|(p.multiplier()-1.0)*100.0),
+                "originalBpm":status.and_then(|s|s.bpm_centi).map(|b|f64::from(b)/100.0),"bpm":status.and_then(|s|s.effective_bpm()),"pitch":status.and_then(|s|s.pitch).map(|p|(p.multiplier()-1.0)*100.0),
                 "master":status.map(|s|s.is_tempo_master),"sync":status.map(|s|s.is_synced),
                 "sourcePlayer":track.map(|t|t.source_player.get()),"sourceSlot":track.map(|t|if t.slot == Slot::USB {"usb"} else {"other"}),"trackId":track.map(|t|t.id),"qualifyingPlayback":status.is_some_and(qualifies_for_set),
                 "trackKey":key,"assetReady":ready,"position":position,"warning":warning,

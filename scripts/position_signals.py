@@ -325,7 +325,7 @@ def keepalive(profile, local, mac):
     data = bytearray(54)
     data[:10] = MAGIC
     data[10] = 6
-    name = b"PioneerCompanion" if profile == "observer" else b"TCS-SHOWKONTROL"
+    name = b"CDJCompanion" if profile == "observer" else b"TCS-SHOWKONTROL"
     data[12:12 + len(name)] = name
     data[32:36] = bytes([1, 2 if profile == "observer" else 1, 0, 54])
     data[36] = 15 if profile == "observer" else 0xC0

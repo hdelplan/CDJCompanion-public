@@ -28,7 +28,7 @@ pub(crate) fn announcement(ip: Ipv4Addr) -> Vec<u8> {
     // Locally administered synthetic identity, not a claim to the hardware MAC.
     let octets = ip.octets();
     djl::Packet::new(
-        DeviceName::new("OLC"),
+        DeviceName::new("CDJCompanion"),
         DeviceKind::CDJ,
         djl::Body::KeepAlive {
             device_number: 15,
@@ -72,7 +72,9 @@ pub(crate) fn registration(ip: Ipv4Addr) -> Vec<Vec<u8>> {
     });
     bodies
         .into_iter()
-        .map(|body| djl::Packet::new(DeviceName::new("OLC"), DeviceKind::CDJ, body).encode())
+        .map(|body| {
+            djl::Packet::new(DeviceName::new("CDJCompanion"), DeviceKind::CDJ, body).encode()
+        })
         .collect()
 }
 

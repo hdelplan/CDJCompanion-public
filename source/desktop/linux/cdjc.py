@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""OLC's GTK/WebKit window. Application features remain in the shared host/UI."""
+"""CDJCompanion's GTK/WebKit window. Application features remain in the shared host/UI."""
 import json
 import os
 from pathlib import Path
@@ -16,9 +16,9 @@ gi.require_version("WebKit2", "4.1")
 from gi.repository import Gio, GLib, Gtk, WebKit2
 
 
-class OLC(Gtk.Application):
+class CDJCompanion(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="org.onelibrarycompanion.desktop", flags=Gio.ApplicationFlags.FLAGS_NONE)
+        super().__init__(application_id="org.cdjcompanion.desktop", flags=Gio.ApplicationFlags.FLAGS_NONE)
         self.window = None
         self.child = None
         self.log = None
@@ -26,7 +26,7 @@ class OLC(Gtk.Application):
         self.starting = True
         self.attempts = 0
         self.origin = "http://127.0.0.1:8787"
-        self.autostart = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "autostart/onelibrarycompanion.desktop"
+        self.autostart = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "autostart/cdjcompanion.desktop"
 
     def do_activate(self):
         if self.window:
@@ -34,14 +34,15 @@ class OLC(Gtk.Application):
             self.window.present()
             return
         self.hold()  # Closing a window does not stop the LAN service.
-        self.window = Gtk.ApplicationWindow(application=self, title="OneLibraryCompanion")
+        self.window = Gtk.ApplicationWindow(application=self, title="CDJCompanion")
+        self.window.set_icon_name("cdjcompanion")
         self.window.set_default_size(1280, 830)
         self.window.connect("delete-event", self.hide_window)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.window.add(box)
         bar = Gtk.MenuBar()
         app_menu = Gtk.Menu()
-        root = Gtk.MenuItem(label="OLC")
+        root = Gtk.MenuItem(label="CDJCompanion")
         root.set_submenu(app_menu)
         bar.append(root)
         login = Gtk.CheckMenuItem(label="Open at Login")
@@ -54,13 +55,13 @@ class OLC(Gtk.Application):
         reload_item = Gtk.MenuItem(label="Reload Interface")
         reload_item.connect("activate", lambda _: self.web.reload_bypass_cache())
         app_menu.append(reload_item)
-        quit_item = Gtk.MenuItem(label="Quit OLC")
+        quit_item = Gtk.MenuItem(label="Quit CDJCompanion")
         quit_item.connect("activate", lambda _: self.quit())
         app_menu.append(quit_item)
         box.pack_start(bar, False, False, 0)
         # A dedicated persistent WebKit store avoids sharing cookies or preferences with browsers.
-        data = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "onelibrarycompanion"
-        cache = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "onelibrarycompanion"
+        data = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "cdjcompanion"
+        cache = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "cdjcompanion"
         manager = WebKit2.WebsiteDataManager(base_data_directory=str(data / "webview"), base_cache_directory=str(cache))
         context = WebKit2.WebContext.new_with_website_data_manager(manager)
         context.connect("download-started", self.download_started)
@@ -68,10 +69,14 @@ class OLC(Gtk.Application):
         self.web.connect("decide-policy", self.decide_policy)
         box.pack_start(self.web, True, True, 0)
         self.window.show_all()
-        self.web.load_html("<html style='background:#111;color:white;font:24px sans-serif'><body>Starting OneLibraryCompanion…</body></html>", None)
+        base = Path(__file__).resolve().parent
+        try:
+            self.web.load_html((base / "dist/startup.html").read_text(encoding="utf-8"), None)
+        except (OSError, UnicodeError):
+            # A missing splash must not prevent starting the host.
+            pass
         try:
             env = os.environ.copy()
-            base = Path(__file__).resolve().parent
             env.setdefault("OLC_UI_ROOT", str(base / "dist"))
             env.setdefault("OLC_BIND", env.get("PIONEER_COMPANION_BIND", "0.0.0.0:8787"))
             env["OLC_INSTANCE"] = self.instance
@@ -81,14 +86,14 @@ class OLC(Gtk.Application):
             self.origin = f"http://127.0.0.1:{port}"
             data.mkdir(parents=True, exist_ok=True)
             self.log = (data / "host.log").open("w")
-            self.child = subprocess.Popen([str(base / "olc-host")], env=env, stdout=self.log, stderr=self.log)
+            self.child = subprocess.Popen([str(base / "cdjc-host")], env=env, stdout=self.log, stderr=self.log)
             GLib.timeout_add(250, self.check_host)
         except Exception as error:
             self.fail(str(error))
 
     def check_host(self):
         if self.child.poll() is not None:
-            self.fail("The OLC service stopped. Another service may already be using its port. See ~/.local/share/onelibrarycompanion/host.log.")
+            self.fail("The CDJCompanion service stopped. Another service may already be using its port. See ~/.local/share/cdjcompanion/host.log.")
             return False
         if self.starting:
             self.attempts += 1
@@ -101,7 +106,7 @@ class OLC(Gtk.Application):
             except (OSError, ValueError):
                 pass
             if self.attempts > 120:
-                self.fail("OLC did not become ready. Check host.log and restart the application.")
+                self.fail("CDJCompanion did not become ready. Check host.log and restart the application.")
                 return False
         return True
 
@@ -113,7 +118,7 @@ class OLC(Gtk.Application):
         try:
             if item.get_active():
                 self.autostart.parent.mkdir(parents=True, exist_ok=True)
-                self.autostart.write_text("[Desktop Entry]\nType=Application\nName=OneLibraryCompanion\nExec=/usr/bin/olc\nTerminal=false\n")
+                self.autostart.write_text("[Desktop Entry]\nType=Application\nName=CDJCompanion\nExec=/usr/bin/cdjc\nTerminal=false\n")
             else:
                 self.autostart.unlink(missing_ok=True)
         except OSError as error:
@@ -167,7 +172,7 @@ class OLC(Gtk.Application):
 
     def fail(self, message):
         self.window.show_all()
-        dialog = Gtk.MessageDialog(transient_for=self.window, modal=True, message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.CLOSE, text="Unable to run OneLibraryCompanion")
+        dialog = Gtk.MessageDialog(transient_for=self.window, modal=True, message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.CLOSE, text="Unable to run CDJCompanion")
         dialog.format_secondary_text(message)
         dialog.run()
         dialog.destroy()
@@ -187,7 +192,7 @@ class OLC(Gtk.Application):
 
 
 if __name__ == "__main__":
-    app = OLC()
+    app = CDJCompanion()
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda: app.quit())
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda: app.quit())
     sys.exit(app.run(sys.argv))

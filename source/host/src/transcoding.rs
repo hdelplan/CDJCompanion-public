@@ -80,7 +80,7 @@ static WORK: Mutex<()> = Mutex::new(());
 fn state() -> &'static Mutex<State> {
     STATE.get_or_init(|| {
         Mutex::new(State {
-            root: std::env::temp_dir().join("olc-transcode-uninitialized"),
+            root: std::env::temp_dir().join("cdjc-transcode-uninitialized"),
             settings_file: PathBuf::new(),
             settings: Settings::default(),
             cache: BTreeMap::new(),
@@ -186,7 +186,13 @@ pub fn known_model(model: &str) -> bool {
             .to_uppercase()
             .replace(|c: char| !c.is_ascii_alphanumeric(), "")
             .as_str(),
-        "CDJ2000" | "CDJ2000NEXUS" | "CDJ2000NXS" | "CDJ2000NXS2" | "CDJ2000NEXUS2" | "CDJ3000"
+        "CDJ2000"
+            | "CDJ2000NEXUS"
+            | "CDJ2000NXS"
+            | "CDJ2000NXS2"
+            | "CDJ2000NEXUS2"
+            | "CDJ3000"
+            | "XDJ1000MK2"
     )
 }
 fn apply_info(prepared: &mut Prepared, info: &AudioInfo) {
@@ -462,7 +468,7 @@ mod tests {
     #[test]
     fn supported_sources_keep_original_bytes_path_analysis_and_no_conversion_job() {
         let root = std::env::temp_dir().join(format!(
-            "olc-original-load-{}-{}",
+            "cdjc-original-load-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -640,7 +646,7 @@ mod tests {
     }
     #[test]
     fn cached_audio_is_deleted_only_after_its_last_serving_lease() {
-        let path = std::env::temp_dir().join(format!("olc-lease-test-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("cdjc-lease-test-{}", std::process::id()));
         std::fs::write(&path, b"audio").unwrap();
         let artifact = Arc::new(Artifact {
             path: path.clone(),
