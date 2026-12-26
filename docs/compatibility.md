@@ -5,7 +5,7 @@ Start with two CDJs on the same Pro DJ Link network as your Mac or Raspberry Pi.
 | What you want to do | What you need |
 | --- | --- |
 | Mix with two waveforms | A rekordbox export with analysis for the tracks. Phrase labels and hot cues appear when included in the export. |
-| Play from one OneLibrary USB | Connect the drive to the computer and leave player number **4** free. On Mac, install **Local USB Support**. |
+| Play from a OneLibrary USB | Connect the drive to the computer and leave player number **4** free. On Mac, install **Local USB Support**. |
 | Play a FLAC file on a CDJ-2000nexus | Load it from the computer’s OneLibrary drive so the app can prepare a WAV or AIFF copy. |
 | Browse a USB plugged into a CDJ | A traditional rekordbox export and tracks the deck can decode directly. |
 | Apply saved player profiles | An original CDJ-2000nexus with playback stopped. |

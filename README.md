@@ -1,6 +1,6 @@
 # <img src="packaging/cdjcompanion-128.png" width="48" alt="" align="absmiddle"> CDJCompanion
 
-**A modern touchscreen for your older CDJs.** See both decks in one view, play FLAC and ALAC from a single OneLibrary USB and get an automatic setlist at the end of the night. CDJCompanion runs on a Mac or Raspberry Pi alongside your Pioneer CDJs. You cue, jog and play on the decks.
+**A modern touchscreen for your older CDJs.** See both decks in one view, play FLAC and ALAC from a OneLibrary USB and get an automatic setlist at the end of the night. CDJCompanion runs on a Mac or Raspberry Pi alongside your Pioneer CDJs. You cue, jog and play on the decks.
 
 [**Download for Mac or Raspberry Pi**](https://github.com/hdelplan/CDJCompanion-public/releases/tag/v0.6.0) · [Take the screen tour](docs/screenshots.md) · [Check your gear](docs/compatibility.md) · [Installation](docs/distribution.md)
 
@@ -14,7 +14,7 @@ Stack the three-band waveforms to line up the beats. The full track overviews he
 
 On a wide screen above the mixer, put each waveform over its own deck. Tap the strip above it to switch between the other deck’s waveform and a beat phase meter. [Compare the layouts](docs/screenshots.md#follow-the-mix).
 
-## Play both decks from a single OneLibrary USB
+## Play both decks from a OneLibrary USB
 
 Plug your rekordbox OneLibrary drive into the Mac or Pi. Both CDJs can load different tracks from that drive over Pro DJ Link, even on players that can’t read a OneLibrary export themselves.
 

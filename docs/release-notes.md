@@ -19,7 +19,7 @@ Follow both tracks on stacked three-band waveforms. Use your beat grids and hot 
 
 ![Two decks with stacked waveforms, cue points, beat grids and colour-coded track arrangements](screenshots/cdj-status.png)
 
-## Bring one USB for the whole set
+## Play from your OneLibrary USB
 
 Both players can share the same [OneLibrary drive](local-usb.md). Play supported FLAC and Apple Lossless (ALAC) tracks on a CDJ-2000nexus without converting your collection in advance. CDJCompanion prepares a WAV or AIFF copy on the computer when the deck needs it. The original files stay on your USB.
 
