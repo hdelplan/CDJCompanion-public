@@ -1,6 +1,6 @@
 # CDJCompanion 0.6.0
 
-CDJCompanion 0.6.0 puts both decks, your rekordbox library and your set history on one screen. The main changes are smoother scrolling and more precise USB position tracking on the original **CDJ-2000nexus**.
+Give your older CDJs a modern two-deck display. Plug a OneLibrary USB into a Mac or Raspberry Pi, browse your collection on a touchscreen and load either player. Keep your hands on the decks for cueing, beatmatching and playback.
 
 ## Choose your download
 
@@ -13,27 +13,34 @@ CDJCompanion 0.6.0 puts both decks, your rekordbox library and your set history 
 
 [Installation instructions](distribution.md) · [SHA-256 checksums](https://github.com/hdelplan/CDJCompanion-public/releases/download/v0.6.0/SHA256SUMS.txt)
 
-## Follow the jog wheel on either deck
+## See the next phrase coming
 
-Connect each player to the computer with a USB cable and keep Pro DJ Link connected. With firmware **1.30 or 1.44**, the waveform follows small jog adjustments and loops even when the other deck is tempo master. If the cable disconnects, CDJCompanion falls back to Pro DJ Link. You can keep your music on the same drive you normally use.
+Follow both tracks on stacked three-band waveforms. Use your beat grids and hot cues to line up the mix, then glance at the phrase strips to see how long you have before the breakdown. On a wide display, put the decks side by side with a reference waveform or beat phase meter above each track.
 
-[Set up USB tracking](usb-position.md) · [See the deck layouts](screenshots.md)
+![Two decks with stacked waveforms, cue points, beat grids and colour-coded track arrangements](screenshots/cdj-status.png)
 
-## What else is included in 0.6.0?
+## Bring one USB for the whole set
 
-- **CDJ STATUS** shows both scrolling waveforms, beat grids, hot cues and phrase changes when available in your export. Stack the decks or compare them side by side on a wide screen.
-- **BROWSE** lets you filter by BPM, key and My Tags, preview a track through your browser and load it onto a stopped deck.
-- **USB library sharing** lets both players use one OneLibrary drive on the Mac or Pi. CDJCompanion can convert supported files for older decks. This works independently of USB position tracking.
-- **SET HISTORY** remembers what you played. Trim the tracklist, export it as text, CSV or PDF, or use it as a playlist next time.
-- **MENU** lets you tailor the display and save player settings for the CDJ-2000nexus. If a load fails, CDJCompanion saves a report to help you troubleshoot.
+Both players can share the same [OneLibrary drive](local-usb.md). Play supported FLAC and Apple Lossless (ALAC) tracks on a CDJ-2000nexus without converting your collection in advance. CDJCompanion prepares a WAV or AIFF copy on the computer when the deck needs it. The original files stay on your USB.
 
-## Before updating
+Search by title or comment, filter by key, tempo and My Tags, then hold a title to listen on the device you’re browsing with before loading a deck.
 
-CDJCompanion uses a new application name and separate settings. If you use OneLibraryCompanion, quit it and disable its automatic startup before starting CDJCompanion. Both applications use the same network ports.
+![Previewing Burnt Sienna from the collection with a waveform, comments and hot cues](screenshots/preview.png)
 
-Stop both decks if they’re playing music from the computer’s USB drive. Restarting CDJCompanion interrupts that connection and you may need to reload the tracks.
+## Before and after the gig
 
-- **Mac** — Choose Apple Silicon or Intel for macOS 13 or later. The app is ad-hoc signed and isn’t notarized. Reinstall **Local USB Support** after updating if you play from a drive connected to the Mac.
-- **Raspberry Pi** — Use 64-bit Raspberry Pi OS Bookworm or later. Install both packages for the desktop app, or just the host package if you use a browser on another screen.
+- **Player profiles** let you save settings such as Auto Cue, jog mode and tempo range. Send a profile to a stopped original CDJ-2000nexus and check it on the player.
+- **Automatic setlists** keep the running order as you play. Split at a changeover, remove the soundcheck and export text, CSV or PDF. Open a saved set as a playlist whenever you want to revisit it.
 
-[Installation guide](distribution.md) · [Supported gear and limitations](compatibility.md)
+[Take the screen tour](screenshots.md) · [Check player and format support](compatibility.md) · [Manage profiles](cdj-configurations.md) · [Explore Set History](set-history.md)
+
+*Screenshots use a fictional library and simulated decks.*
+
+## Set up your booth
+
+Connect the computer and decks to the same trusted Pro DJ Link network. Use player numbers **1** and **2**. Leave **4** free when sharing a USB from the computer.
+
+- **Mac** requires macOS 13 or later. The app is ad-hoc signed and isn’t notarized by Apple. Install **Local USB Support** from the app menu for OneLibrary sharing.
+- **Raspberry Pi 4 or 5** requires 64-bit Raspberry Pi OS Bookworm or later. Install the host and desktop packages for a dedicated screen, or just the host to use a browser on another device.
+
+Keep the computer awake and CDJCompanion running while it supplies music. Stop both players before disconnecting the drive or restarting the app.

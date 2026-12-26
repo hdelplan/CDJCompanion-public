@@ -1,6 +1,10 @@
-# Bring your CDJ settings to the booth
+# Save your CDJ settings for the next gig
 
-Save your preferred jog mode, tempo range, Auto Cue and display settings as a profile. Open **MENU → CDJ configurations** to manage profiles on the Mac or Pi. Every screen connected to it shares those profiles. Sending settings to a player is limited to the original CDJ-2000nexus.
+Prefer Vinyl mode, Auto Cue and a ±6% tempo range? Save them together as a profile. Keep a second setup for another DJ or assign a different profile to each deck.
+
+Open **MENU → CDJ configurations** on any screen connected to your Mac or Pi. You can send profiles to a stopped **CDJ-2000nexus** (original model). Check the result on the player before you start mixing.
+
+![Saved player profiles and the display settings for Club · Vinyl](screenshots/profiles.png)
 
 ## Capture and edit
 

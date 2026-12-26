@@ -1,14 +1,17 @@
-# Will CDJCompanion work with my setup?
+# Check your booth setup
 
-CDJCompanion shows two decks over Pro DJ Link. For track loading, set the players to **1** and **2**. Check the model printed on the player before relying on USB tracking. The original CDJ-2000nexus and the CDJ-2000NXS2 are different models.
+Start with two CDJs on the same Pro DJ Link network as your Mac or Raspberry Pi. Use player numbers **1** and **2** for loading. Choose how you want to connect your music and screen.
 
 | What you want to do | What you need |
 | --- | --- |
-| Follow the mix | Two linked players and a Mac or Raspberry Pi on the same network. Waveforms, phrases and cues depend on the rekordbox export. |
-| Follow the jog wheel on either deck | CDJ-2000nexus firmware 1.30 or 1.44, with a USB cable per player alongside Pro DJ Link. |
-| Share a drive from the computer | A OneLibrary export. Leave player number 4 free. On Mac, install Local USB Support. |
+| Mix with two waveforms | A rekordbox export with analysis for the tracks. Phrase labels and hot cues appear when included in the export. |
+| Play from one OneLibrary USB | Connect the drive to the computer and leave player number **4** free. On Mac, install **Local USB Support**. |
+| Play a FLAC file on a CDJ-2000nexus | Load it from the computer’s OneLibrary drive so the app can prepare a WAV or AIFF copy. |
+| Browse a USB plugged into a CDJ | A traditional rekordbox export and tracks the deck can decode directly. |
+| Apply saved player profiles | An original CDJ-2000nexus with playback stopped. |
+| Follow the jog wheel over USB | An original CDJ-2000nexus on firmware 1.30 or 1.44 and a USB cable per player alongside Pro DJ Link. |
 
-USB tracking still needs physical player testing on Mac.
+The original **CDJ-2000nexus** and the **CDJ-2000NXS2** are different models. USB position tracking has been tested with physical decks on Raspberry Pi. Physical testing on Mac is pending.
 
 ## Cueing on a paused deck
 
@@ -29,20 +32,24 @@ Mac packages are ad-hoc signed and not notarized. Windows, 32-bit Pi OS and oper
 
 ## Players and media
 
-CDJCompanion displays two decks and exposes load controls for players numbered 1 and 2. The player model and firmware determine available status and audio-format support. Known format checks cover CDJ-2000, CDJ-2000nexus, CDJ-2000NXS2 and CDJ-3000; they are not a certification of all files or models.
+### Which files can I play?
 
-Three-band waveforms require the corresponding exported analysis. Missing analysis is shown as unavailable. Beat-grid time and some loop positions are estimates, particularly on older players; precise sub-beat scratching is not guaranteed. Phrase sections and cues require those records in the export.
+CDJCompanion checks **MP3, AAC, WAV, AIFF, FLAC and ALAC** against the destination player. The file’s encoding, sample rate and bit depth matter as well as its extension.
 
-Linked CDJ libraries read legacy Rekordbox exports. Host-attached libraries read OneLibrary databases. Both packages support local USB loading using automatic discovery or Manual IP connections and virtual source number 4. Mac local audio serving requires the included Local USB Support component, installed with administrator approval; see [local USB usage](local-usb.md). One local USB library is served per connection session, retaining its original track IDs and compatible audio paths.
+| Where the music lives | What happens when you load a track |
+| --- | --- |
+| [OneLibrary USB on the Mac or Pi](local-usb.md) | Compatible tracks play in their original format. For supported files the player can’t decode, the computer prepares 16- or 24-bit PCM WAV or AIFF at 44.1 or 48 kHz. |
+| Traditional rekordbox USB on a linked CDJ | The player reads the original file. Conversion is unavailable. |
 
-Built-in transcoding prepares eligible unsupported local audio as 16-/24-bit PCM WAV or AIFF at 44.1/48 kHz. Conversion destinations are CDJ-2000, CDJ-2000nexus, CDJ-2000NXS2 and CDJ-3000. Unsupported decoders and unknown destination models remain unavailable for conversion. Linked CDJ USBs are not transcoded. Compatible files are served unchanged.
+The app includes format checks and conversion rules for **CDJ-2000**, **CDJ-2000nexus**, **CDJ-2000NXS2**, **CDJ-3000** and **XDJ-1000MK2**. These rules cover audio compatibility only. Hardware testing varies by model. Conversion requires a recognized player and a file the computer can decode within the [conversion limits](local-usb.md#things-to-keep-in-mind).
 
-Loading requires fresh telemetry and a stopped target. Playing, looping, busy, stale and disconnected states block requests. A load confirmation reflects the player's reported selection, not proof of audible playback. There is no automatic retry or remote play command.
+### What happens on the players?
 
-CDJ configuration push is enabled for the original CDJ-2000nexus. Native push and
-reconnect application have hardware evidence for brightness; the integrated
-workflow and remaining settings need acceptance testing. Other player models
-are not enabled for settings push.
+- **Loading** requires a stopped deck and a current connection. A playing, looping, busy or disconnected deck blocks the request. Confirmation means the player reports the selection. Check the cue and start playback on the CDJ. The app never automatically retries a load.
+- **Display** depends on the exported analysis. Three-band waveforms need three-band data. Time derived from the beat grid and some loop positions are estimates. Use the player for fine adjustments when scratching.
+- **Player profiles** can be sent to the original CDJ-2000nexus. Hardware tests confirmed brightness changes on manual send and reconnect. Check each setting on the player, as other options have limited hardware coverage.
+
+Automatic discovery and Manual IP connections both support OneLibrary sharing. CDJCompanion uses player number **4** for one local library per connection session, retaining the export’s track IDs and compatible audio paths.
 
 ## Network, storage and history
 

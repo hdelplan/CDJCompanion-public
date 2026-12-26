@@ -1,10 +1,14 @@
-# Install and connect CDJCompanion
+# Set up CDJCompanion in your booth
 
-[Download CDJCompanion](https://github.com/hdelplan/CDJCompanion-public/releases/tag/v0.6.0) for the computer you’ll connect to the CDJs. For a second screen, all you need is a browser on the same DJ network.
+[Download CDJCompanion](https://github.com/hdelplan/CDJCompanion-public/releases/tag/v0.6.0) for one computer on your Pro DJ Link network. Choose the setup that fits your booth.
 
-Use [Mac](#mac) for a laptop in the booth, [Raspberry Pi Desktop](#raspberry-pi-desktop) for a dedicated screen or [Raspberry Pi headless](#raspberry-pi-headless) if you’ll use a tablet as the display.
+| Where you want the controls | What to install |
+| --- | --- |
+| A laptop next to the decks | [Mac app](#mac) for Apple silicon or Intel |
+| A dedicated touchscreen above the mixer | [Raspberry Pi Desktop](#raspberry-pi-desktop) with the host and desktop packages |
+| A tablet or laptop with the Pi out of sight | [Raspberry Pi headless](#raspberry-pi-headless) with the host package |
 
-If you have OneLibraryCompanion, quit it and turn off its automatic startup before opening CDJCompanion. The applications keep separate settings and use the same network ports.
+Run one copy of CDJCompanion on the DJ network. Open the address shown in **MENU** in a browser for additional screens. If you’re [sharing a OneLibrary drive](local-usb.md), plug it into the computer running the app.
 
 ## Mac
 

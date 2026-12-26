@@ -1,6 +1,8 @@
-# USB position tracking in CDJCompanion 0.6.0
+# Follow the jog wheel over USB
 
-If the waveform on your cue deck moves in steps while you turn the jog wheel, USB tracking can help. It follows the playhead and loop boundaries on either deck, even when the other player is tempo master.
+On an original CDJ-2000nexus, a USB cable lets CDJCompanion follow the playhead as you nudge a paused track or move through a loop. It works on either deck, including the one that isn’t tempo master.
+
+You can [play from a OneLibrary USB](local-usb.md) over Pro DJ Link with no position cables attached.
 
 ## Connect the players
 

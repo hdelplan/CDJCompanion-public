@@ -1,6 +1,8 @@
-# Make CDJCompanion suit your setup
+# Customize your booth display
 
-Start with **MENU → Display** to fit both decks on your screen. Then choose which details you want beside each waveform and which filters you use most in BROWSE.
+Use **MENU → Display** to stack the decks on a touchscreen or put them side by side on a wide monitor. Each browser remembers its layout. You can keep the mixer screen focused on beat phase while a second screen shows the collection.
+
+[Compare waveform layouts](screenshots.md#follow-the-mix) · [Set up player profiles](cdj-configurations.md) · [Choose a conversion format](#audio-transcoding)
 
 ## Navigation
 

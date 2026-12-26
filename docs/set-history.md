@@ -1,6 +1,8 @@
-# Keep and reuse your set lists
+# Take your setlist home
 
-CDJCompanion remembers what each deck played. After the gig, trim the soundcheck, add the venue and send the tracklist to the promoter. You can also use it as a playlist next time. Your saved sets stay on the Mac or Pi and your USB library stays unchanged.
+**SET HISTORY** builds a tracklist while you DJ. Split a back-to-back set at the handover, add the venue and send the running order to the promoter. You can also use the set as a playlist the next time you play. Everything stays on the Mac or Pi until you export it.
+
+![A saved set with artwork, track order, venue, comments and export options](screenshots/set-history.png)
 
 ## Automatic capture
 

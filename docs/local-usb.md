@@ -1,14 +1,14 @@
-# Play from a USB connected to CDJCompanion
+# Share a OneLibrary USB between two CDJs
 
-Connect a OneLibrary USB to your Mac or Raspberry Pi, browse it in CDJCompanion and load tracks onto either CDJ. Both players can use different tracks from the same local library. Your original music, artwork and analysis stay unchanged.
+Leave a track playing on deck 1 while you browse the same drive for deck 2. With the USB connected to your Mac or Pi, CDJCompanion reads your rekordbox OneLibrary export and supplies each player with the track you choose.
 
 ## Set up once
 
-- **Mac:** choose **CDJCompanion → Local USB Support… → Open Installer**, approve the macOS installation, then quit and reopen CDJCompanion. Repeat after updating CDJCompanion.
-- **Raspberry Pi:** install the host package and, for a desktop screen, the desktop package and make sure the USB is mounted and readable.
-- In MENU, select the CDJ network interface or **Automatic discovery** for physical players **1** and **2**. **Manual IP connections** remains available. Both players must be on the same local network. Leave player number **4** free for CDJCompanion; local serving refuses to start if that number is occupied.
+1. Connect both players and the computer to the same Pro DJ Link network. Set the players to **1** and **2**. CDJCompanion needs **4** free to share the drive.
+2. On **Mac**, choose **CDJCompanion → Local USB Support… → Open Installer**, approve installation and reopen the app. Repeat after updating. On **Raspberry Pi**, install the host package, add the desktop package for a local screen and check that the Pi can read the mounted drive.
+3. In **MENU**, use **Automatic discovery** or choose the network interface connected to the CDJs. You can also use **Manual IP connections**.
 
-[Installation help](distribution.md).
+[Installation guide](distribution.md) · [See the library browser](screenshots.md#browse)
 
 ## Browse and load
 
@@ -22,11 +22,11 @@ The load action selects a track; playback and cueing remain on the CDJ. Check th
 
 ## Audio transcoding for older CDJs
 
-CDJCompanion can prepare supported local files such as FLAC and ALAC for players that cannot play them directly. Select the track as usual: CDJCompanion converts it to compatible WAV or AIFF before loading and shows progress. **Cancel conversion** stops preparation; it does not stop or unload a track already on a CDJ.
+Say you’ve exported a FLAC track and want to play it on a CDJ-2000nexus. Tap the load button as usual. When **TRANSCODE NEEDED** appears, CDJCompanion can prepare a WAV or AIFF copy on the computer and show progress before loading. The same process works for supported Apple Lossless (ALAC) files.
 
-Choose automatic quality preservation or a 16-/24-bit WAV/AIFF output in [Audio transcoding settings](configuration.md#audio-transcoding). Compatible tracks are served unchanged. Converted copies stay on the computer, leaving your USB untouched. Exported waveforms, beats and cues accompany the music.
+Choose **Automatic** to preserve supported source quality or select a 16- or 24-bit WAV or AIFF output in [Audio transcoding settings](configuration.md#audio-transcoding). Compatible files play unchanged. Your export keeps its original music, artwork and analysis. **Cancel conversion** stops preparation without affecting a track already loaded on a CDJ.
 
-Conversion is available for supported files and known destination models. It does not convert tracks on USBs plugged directly into the CDJs.
+Conversion depends on the [player and audio format](compatibility.md#players-and-media). It’s available only for the USB connected to the computer.
 
 ## Switching libraries
 
