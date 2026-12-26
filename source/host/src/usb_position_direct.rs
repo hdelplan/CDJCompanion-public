@@ -52,47 +52,6 @@ fn check(rc: i32) -> Result<(), String> {
         Ok(())
     }
 }
-// A USB device can be visible in sysfs before its interfaces and udev
-// permissions are ready. Only inspect the node here; do not claim an interface.
-pub(super) fn enumeration_pending() -> bool {
-    let discovered = discover();
-    enumeration_pending_in(
-        Path::new("/sys/bus/usb/devices"),
-        Path::new("/dev/bus/usb"),
-        &discovered,
-    )
-}
-fn enumeration_pending_in(sysfs: &Path, nodes: &Path, discovered: &[Value]) -> bool {
-    std::fs::read_dir(sysfs)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .any(|entry| {
-            let path = entry.path();
-            if read(&path, "idVendor").as_deref() != Some("08e4")
-                || read(&path, "idProduct").as_deref() != Some("0162")
-            {
-                return false;
-            }
-            let (Some(bus), Some(address)) = (
-                read(&path, "busnum").and_then(|s| s.parse::<u8>().ok()),
-                read(&path, "devnum").and_then(|s| s.parse::<u8>().ok()),
-            ) else {
-                return true;
-            };
-            if !discovered
-                .iter()
-                .any(|device| device["bus"] == bus && device["address"] == address)
-            {
-                return true;
-            }
-            std::fs::OpenOptions::new()
-                .read(true)
-                .write(true)
-                .open(nodes.join(format!("{bus:03}/{address:03}")))
-                .is_err()
-        })
-}
 fn read(path: &Path, name: &str) -> Option<String> {
     Some(std::fs::read_to_string(path.join(name)).ok()?.trim().into())
 }
@@ -258,29 +217,6 @@ impl Drop for Transport {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn enumerating_player_requires_interface_and_accessible_node() {
-        let root = std::env::temp_dir().join(format!("olc-usb-enumeration-{}", std::process::id()));
-        let sysfs = root.join("sys");
-        let nodes = root.join("nodes");
-        let device = sysfs.join("1-1");
-        std::fs::create_dir_all(&device).unwrap();
-        for (name, value) in [
-            ("idVendor", "08e4"),
-            ("idProduct", "0162"),
-            ("busnum", "1"),
-            ("devnum", "10"),
-        ] {
-            std::fs::write(device.join(name), value).unwrap();
-        }
-        let discovered = vec![json!({"bus":1,"address":10})];
-        assert!(enumeration_pending_in(&sysfs, &nodes, &[]));
-        assert!(enumeration_pending_in(&sysfs, &nodes, &discovered));
-        std::fs::create_dir_all(nodes.join("001")).unwrap();
-        std::fs::write(nodes.join("001/010"), []).unwrap();
-        assert!(!enumeration_pending_in(&sysfs, &nodes, &discovered));
-        std::fs::remove_dir_all(root).unwrap();
-    }
     #[test]
     fn output_has_no_host_report_id() {
         let report = super::super::Query::Version.report();
